@@ -1,0 +1,500 @@
+    { id: 'r8', t: '工资拆成「低基本工资 + 高绩效」，绩效占比过半', d: '绩效可以被合法扣减，你的实际收入没有保障。' },
+    { id: 'r9', t: '让你签空白合同，或签「自愿放弃社保」承诺书', d: '放弃社保的承诺书无效，但会给你维权添麻烦。' },
+    { id: 'r10', t: '工商信息查不到，或成立不足 1 年、注册资本实缴为 0', d: '先确认它是不是真的在正常经营。' },
+    { id: 'r11', t: '裁判文书网能查到多起劳动争议、被执行记录', d: '说明这家公司习惯用打官司解决问题。' },
+    { id: 'r12', t: '在职员工说不出公司具体做什么业务', d: '业务不清，往往意味着现金流也不清。' }
+  ];
+  var RISK_KEY = 'zhichang_risk';
+  var riskState = store.get(RISK_KEY, {});
+
+  function renderRisks() {
+    var box = $('#riskChecks');
+    box.innerHTML = '';
+    RISKS.forEach(function (r) {
+      var lab = document.createElement('label');
+      lab.className = 'check';
+      var inp = document.createElement('input');
+      inp.type = 'checkbox';
+      inp.checked = !!riskState[r.id];
+      inp.addEventListener('change', function () {
+        riskState[r.id] = inp.checked;
+        store.set(RISK_KEY, riskState);
+        updateVerdict();
+      });
+      var wrap = document.createElement('span');
+      wrap.innerHTML = '<span class="ct">' + r.t + '</span><span class="cd">' + r.d + '</span>';
+      lab.appendChild(inp);
+      lab.appendChild(wrap);
+      box.appendChild(lab);
+    });
+    updateVerdict();
+  }
+  function updateVerdict() {
+    var n = 0;
+    RISKS.forEach(function (r) { if (riskState[r.id]) n++; });
+    var v = $('#verdict');
+    $('#vScore').textContent = n;
+    if (n === 0) {
+      v.setAttribute('data-level', 'low');
+      $('#vLabel').textContent = '暂无明显信号';
+      $('#vText').textContent = '还没有勾选任何风险项。建议至少把「社保基数」「试用期」「合同份数」问清楚再签字。';
+    } else if (n <= 2) {
+      v.setAttribute('data-level', 'low');
+      $('#vLabel').textContent = '可以去聊，但有几处要问清';
+      $('#vText').textContent = '有 ' + n + ' 个轻微信号。面谈时把对应问题直接问出来，看对方回答是否具体。';
+    } else if (n <= 5) {
+      v.setAttribute('data-level', 'mid');
+      $('#vLabel').textContent = '谨慎：风险偏高';
+      $('#vText').textContent = '已经勾中 ' + n + ' 项。除非薪资明显高于市场，否则建议至少再拿一个 offer 对比，别急着签。';
+    } else {
+      v.setAttribute('data-level', 'high');
+      $('#vLabel').textContent = '建议放弃';
+      $('#vText').textContent = '勾中 ' + n + ' 项，属于典型高风险组合。这类公司后期维权成本远高于多找几家的时间成本。';
+    }
+  }
+  $('#riskReset').addEventListener('click', function () {
+    riskState = {};
+    store.set(RISK_KEY, riskState);
+    renderRisks();
+  });
+  renderRisks();
+
+  /* ============ 个税与到手工资 ============ */
+  // 年度累计预扣预缴税率表：[上限, 税率, 速算扣除数]
+  var ANNUAL = [
+    [36000, 0.03, 0],
+    [144000, 0.10, 2520],
+    [300000, 0.20, 16920],
+    [420000, 0.25, 31920],
+    [660000, 0.30, 52920],
+    [960000, 0.35, 85920],
+    [Infinity, 0.45, 181920]
+  ];
+  // 年终奖按月换算税率表
+  var MONTHLY = [
+    [3000, 0.03, 0],
+    [12000, 0.10, 210],
+    [25000, 0.20, 1410],
+    [35000, 0.25, 2660],
+    [55000, 0.30, 4410],
+    [80000, 0.35, 7160],
+    [Infinity, 0.45, 15160]
+  ];
+  function calcTax(taxable, table) {
+    if (taxable <= 0) return 0;
+    for (var i = 0; i < table.length; i++) {
+      if (taxable <= table[i][0]) {
+        return Math.max(0, taxable * table[i][1] - table[i][2]);
+      }
+    }
+    return 0;
+  }
+  function num(id, def) {
+    var v = parseFloat($(id).value);
+    return isFinite(v) ? v : def;
+  }
+
+  var bonusMode = 'auto';
+  $$('#bonusMode button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      bonusMode = b.getAttribute('data-mode');
+      $$('#bonusMode button').forEach(function (x) {
+        x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
+      });
+      calcPay();
+    });
+  });
+
+  function readPayCfg() {
+    var salary = Math.max(0, num('#salary', 0));
+    var months = Math.max(1, Math.min(24, Math.round(num('#months', 12))));
+    var bonus = Math.max(0, num('#bonus', 0));
+    var baseRaw = $('#base').value.trim();
+    var base = baseRaw === '' ? salary : Math.max(0, parseFloat(baseRaw) || 0);
+    var rP = Math.max(0, num('#rPension', 8));
+    var rM = Math.max(0, num('#rMedical', 2));
+    var rU = Math.max(0, num('#rUnemp', 0.5));
+    var rF = Math.max(0, Math.min(12, num('#rFund', 8)));
+    var medFix = Math.max(0, num('#medFix', 5));
+    var special = Math.max(0, num('#special', 0));
+    var social = base * (rP + rM + rU) / 100 + medFix;
+    var fund = base * rF / 100;
+    return {
+      salary: salary, months: months, bonus: bonus, base: base,
+      social: social, fund: fund, special: special,
+      rP: rP, rM: rM, rU: rU, rF: rF, medFix: medFix
+    };
+  }
+
+  function simulate(cfg, bonusMerge) {
+    var rows = [];
+    var accIncome = 0, accDeduct = 0, accTax = 0;
+    var monthlyDeductBase = 5000 + cfg.special + cfg.social + cfg.fund;
+    var monthlyFixed = cfg.social + cfg.fund;
+    for (var m = 1; m <= cfg.months; m++) {
+      accIncome += cfg.salary;
+      // 基本减除费用与专项附加扣除按 12 个月封顶，社保公积金按实际月数扣
+      accDeduct += m <= 12 ? monthlyDeductBase : monthlyFixed;
+      if (bonusMerge && m === cfg.months) accIncome += cfg.bonus;
+      var taxable = Math.max(0, accIncome - accDeduct);
+      var cumTax = calcTax(taxable, ANNUAL);
+      var monthTax = Math.max(0, cumTax - accTax);
+      accTax = cumTax;
+      var takeHome = cfg.salary - cfg.social - cfg.fund - monthTax;
+      if (bonusMerge && m === cfg.months) takeHome += cfg.bonus;
+      rows.push({
+        m: m, taxable: taxable, tax: monthTax,
+        deduct: cfg.social + cfg.fund, takeHome: takeHome
+      });
+    }
+    return { rows: rows, totalTax: accTax, accIncome: accIncome, accDeduct: accDeduct };
+  }
+
+  function calcPay() {
+    var cfg = readPayCfg();
+    var salaryTotal = cfg.salary * cfg.months;
+
+    // 方案 A：年终奖单独计税
+    var a = simulate(cfg, false);
+    var bonusTaxSingle = 0;
+    if (cfg.bonus > 0) {
+      var avg = cfg.bonus / 12;
+      bonusTaxSingle = Math.max(0, cfg.bonus * (function () {
+        for (var i = 0; i < MONTHLY.length; i++) {
+          if (avg <= MONTHLY[i][0]) return MONTHLY[i][1];
+        }
+        return 0.45;
+      })() - (function () {
+        for (var i = 0; i < MONTHLY.length; i++) {
+          if (avg <= MONTHLY[i][0]) return MONTHLY[i][2];
+        }
+        return 15160;
+      })());
+    }
+
+    // 方案 B：年终奖并入综合所得
+    var b = simulate(cfg, true);
+    var bonusTaxMerge = Math.max(0, b.totalTax - a.totalTax);
+
+    var useMode = bonusMode;
+    if (bonusMode === 'auto') {
+      useMode = bonusTaxMerge < bonusTaxSingle ? 'merge' : 'single';
+    }
+
+    var main = useMode === 'merge' ? b : a;
+    var bonusTax = useMode === 'merge' ? bonusTaxMerge : bonusTaxSingle;
+    // 单独计税时，年终奖税额不在工资累计里，必须单独加上
+    var totalTax = useMode === 'merge' ? b.totalTax : (a.totalTax + bonusTaxSingle);
+    var netAnnual = salaryTotal + cfg.bonus - (cfg.social + cfg.fund) * cfg.months - totalTax;
+
+    // 每月到手（不含年终奖）
+    var monthlyTake = cfg.salary - cfg.social - cfg.fund - (main.rows[0] ? main.rows[0].tax : 0);
+    var avgTake = netAnnual / cfg.months;
+
+    // 渲染每月
+    var box = $('#payResult');
+    box.innerHTML =
+      line('税前月薪', money(cfg.salary), '') +
+      line('个人社保', '-' + money(cfg.social), 'minus') +
+      line('个人公积金', '-' + money(cfg.fund), 'minus') +
+      line('当月个税', '-' + money(main.rows[0] ? main.rows[0].tax : 0), 'minus') +
+      line('首月到手', money(monthlyTake), 'total');
+
+    var yBox = $('#yearResult');
+    var modeLabel = cfg.bonus > 0 ? (useMode === 'merge' ? '并入综合所得' : '单独计税') : '无年终奖';
+    yBox.innerHTML =
+      line('全年税前收入', money(salaryTotal + cfg.bonus), '') +
+      line('全年个人社保公积金', '-' + money((cfg.social + cfg.fund) * cfg.months), 'minus') +
+      line('全年个税', '-' + money(totalTax), 'minus') +
+      (cfg.bonus > 0 ? line('其中年终奖个税（' + modeLabel + '）', money(bonusTax), '') : '') +
+      line('全年实际到手', money(netAnnual), 'total') +
+      line('折合月均到手', money(avgTake), '');
+
+    // 逐月表
+    var tbody = $('#monthTable tbody');
+    tbody.innerHTML = '';
+    main.rows.forEach(function (r) {
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td>' + r.m + ' 月</td>' +
+        '<td>' + money0(r.taxable) + '</td>' +
+        '<td>' + money0(r.tax) + '</td>' +
+        '<td>' + money0(r.deduct) + '</td>' +
+        '<td><b>' + money0(r.takeHome) + '</b></td>';
+      tbody.appendChild(tr);
+    });
+
+    calcComp();
+  }
+
+  function line(k, v, cls) {
+    return '<div class="res-line ' + (cls || '') + '">' +
+      '<span class="k">' + k + '</span>' +
+      '<span class="v">' + v + '</span></div>';
+  }
+
+  /* ============ 经济补偿 ============ */
+  function calcComp() {
+    var years = Math.max(0, num('#cYears', 0));
+    var wage = Math.max(0, num('#cWage', 0));
+    // N：满 1 年 1 个月，6 个月以上不满 1 年按 1 年，不满 6 个月半个月
+    var full = Math.floor(years);
+    var rest = years - full;
+    var n = full;
+    if (rest >= 0.5) n += 1;
+    else if (rest > 0) n += 0.5;
+    var N = n * wage;
+    var box = $('#compResult');
+    box.innerHTML =
+      line('折算补偿月数（N）', n + ' 个月', '') +
+      line('经济补偿 N', money(N), '') +
+      line('未提前 30 天通知（N+1）', money(N + wage), '') +
+      line('违法解除赔偿（2N）', money(N * 2), 'total');
+  }
+
+  ['#salary', '#months', '#bonus', '#base', '#rPension', '#rMedical', '#rUnemp', '#rFund', '#medFix', '#special'].forEach(function (sel) {
+    var el = $(sel);
+    if (el) el.addEventListener('input', calcPay);
+  });
+  ['#cYears', '#cWage'].forEach(function (sel) {
+    var el = $(sel);
+    if (el) el.addEventListener('input', calcComp);
+  });
+  calcPay();
+
+  /* ============ 记账 ============ */
+  var CAT_IN = ['工资', '奖金', '兼职', '理财', '报销', '其他收入'];
+  var CAT_OUT = ['房租', '餐饮', '交通', '日用', '通讯', '医疗', '学习', '人情', '娱乐', '大额', '其他支出'];
+  var LED_KEY = 'zhichang_ledger';
+  var ledger = store.get(LED_KEY, []);
+  if (!Array.isArray(ledger)) ledger = [];
+
+  var ledType = $('#ledType');
+  var ledCat = $('#ledCat');
+  function fillCats() {
+    var list = ledType.value === 'in' ? CAT_IN : CAT_OUT;
+    ledCat.innerHTML = '';
+    list.forEach(function (c) {
+      var o = document.createElement('option');
+      o.value = c;
+      o.textContent = c;
+      ledCat.appendChild(o);
+    });
+  }
+  ledType.addEventListener('change', fillCats);
+  fillCats();
+  $('#ledDate').value = todayStr();
+
+  function saveLedger() {
+    store.set(LED_KEY, ledger);
+  }
+  function monthOf(dateStr) {
+    return (dateStr || '').slice(0, 7);
+  }
+  function currentMonth() {
+    return todayStr().slice(0, 7);
+  }
+
+  function renderLedger() {
+    var cm = currentMonth();
+    var inSum = 0, outSum = 0;
+    ledger.forEach(function (it) {
+      if (monthOf(it.date) === cm) {
+        if (it.type === 'in') inSum += it.amount;
+        else outSum += it.amount;
+      }
+    });
+    $('#stIn').textContent = money0(inSum);
+    $('#stOut').textContent = money0(outSum);
+    var bal = inSum - outSum;
+    var balEl = $('#stBal');
+    balEl.textContent = money0(bal);
+    balEl.className = 'sv bal';
+    if (bal < 0) balEl.className = 'sv out';
+    $('#stRate').textContent = inSum > 0 ? Math.round(bal / inSum * 100) + '%' : '—';
+
+    // 本月分类
+    var catMap = {};
+    ledger.forEach(function (it) {
+      if (monthOf(it.date) !== cm || it.type !== 'out') return;
+      catMap[it.cat] = (catMap[it.cat] || 0) + it.amount;
+    });
+    var catArr = Object.keys(catMap).map(function (k) { return { k: k, v: catMap[k] }; })
+      .sort(function (a, b) { return b.v - a.v; });
+    var bars = $('#catBars');
+    if (!catArr.length) {
+      bars.innerHTML = '<span class="empty">还没有这个月的支出记录</span>';
+    } else {
+      var max = catArr[0].v || 1;
+      bars.innerHTML = catArr.map(function (c) {
+        return '<div class="bar-row"><span class="bl">' + c.k + '</span>' +
+          '<span class="bar-track"><span class="bar-fill" style="width:' + Math.max(2, c.v / max * 100) + '%"></span></span>' +
+          '<span class="bv">' + money0(c.v) + '</span></div>';
+      }).join('');
+    }
+
+    // 近 6 个月
+    var mMap = {};
+    ledger.forEach(function (it) {
+      var m = monthOf(it.date);
+      if (!mMap[m]) mMap[m] = { in: 0, out: 0 };
+      if (it.type === 'in') mMap[m].in += it.amount;
+      else mMap[m].out += it.amount;
+    });
+    var keys = Object.keys(mMap).sort().slice(-6);
+    var mBars = $('#monthBars');
+    if (!keys.length) {
+      mBars.innerHTML = '<span class="empty">还没有足够的数据</span>';
+    } else {
+      var maxOut = 1;
+      keys.forEach(function (k) { if (mMap[k].out > maxOut) maxOut = mMap[k].out; });
+      mBars.innerHTML = keys.map(function (k) {
+        return '<div class="bar-row"><span class="bl">' + k.slice(2) + '</span>' +
+          '<span class="bar-track"><span class="bar-fill" style="width:' + Math.max(2, mMap[k].out / maxOut * 100) + '%"></span></span>' +
+          '<span class="bv">' + money0(mMap[k].out) + '</span></div>';
+      }).join('');
+    }
+
+    // 流水
+    var list = $('#ledList');
+    if (!ledger.length) {
+      list.innerHTML = '<span class="empty">还没有记录。上面记第一笔试试。</span>';
+      return;
+    }
+    var sorted = ledger.slice().sort(function (a, b) {
+      if (a.date === b.date) return b.id - a.id;
+      return a.date < b.date ? 1 : -1;
+    });
+    list.innerHTML = '';
+    sorted.slice(0, 200).forEach(function (it) {
+      var row = document.createElement('div');
+      row.className = 'led-item';
+      var sign = it.type === 'in' ? '+' : '-';
+      var cls = it.type === 'in' ? 'in' : 'out';
+      row.innerHTML =
+        '<span class="ld">' + (it.date || '').slice(5) + '</span>' +
+        '<span class="ln"><b>' + esc(it.note || it.cat) + '</b><span>' + it.cat + '</span></span>' +
+        '<span class="la ' + cls + '">' + sign + money0(it.amount) + '</span>' +
+        '<button class="del" type="button" title="删除" aria-label="删除">×</button>';
+      row.querySelector('.del').addEventListener('click', function () {
+        ledger = ledger.filter(function (x) { return x.id !== it.id; });
+        saveLedger();
+        renderLedger();
+      });
+      list.appendChild(row);
+    });
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  $('#ledAdd').addEventListener('click', function () {
+    var amt = parseFloat($('#ledAmount').value);
+    if (!isFinite(amt) || amt <= 0) {
+      $('#ledAmount').focus();
+      $('#ledAmount').style.borderColor = 'var(--bad)';
+      setTimeout(function () { $('#ledAmount').style.borderColor = ''; }, 1400);
+      return;
+    }
+    ledger.push({
+      id: Date.now(),
+      date: $('#ledDate').value || todayStr(),
+      type: ledType.value,
+      cat: ledCat.value,
+      amount: amt,
+      note: ($('#ledNote').value || '').trim()
+    });
+    saveLedger();
+    $('#ledAmount').value = '';
+    $('#ledNote').value = '';
+    renderLedger();
+  });
+  $('#ledAmount').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') $('#ledAdd').click();
+  });
+
+  $('#ledExport').addEventListener('click', function () {
+    if (!ledger.length) return;
+    var rows = [['日期', '类型', '分类', '金额', '备注']];
+    ledger.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; }).forEach(function (it) {
+      rows.push([it.date, it.type === 'in' ? '收入' : '支出', it.cat, it.amount, it.note || '']);
+    });
+    var csv = rows.map(function (r) {
+      return r.map(function (c) {
+        var s = String(c);
+        return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      }).join(',');
+    }).join('\r\n');
+    var blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '记账-' + currentMonth() + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+  });
+
+  $('#ledImportBtn').addEventListener('click', function () {
+    $('#ledImport').click();
+  });
+  $('#ledImport').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var text = String(reader.result || '').replace(/^\ufeff/, '');
+      var lines = text.split(/\r?\n/).filter(function (l) { return l.trim() !== ''; });
+      var added = 0;
+      lines.forEach(function (l, idx) {
+        if (idx === 0 && l.indexOf('日期') !== -1) return;
+        var cells = parseCsvLine(l);
+        if (cells.length < 4) return;
+        var amt = parseFloat(cells[3]);
+        if (!isFinite(amt) || amt <= 0) return;
+        ledger.push({
+          id: Date.now() + idx,
+          date: cells[0] || todayStr(),
+          type: (cells[1] || '').indexOf('收') !== -1 ? 'in' : 'out',
+          cat: cells[2] || '其他支出',
+          amount: amt,
+          note: cells[4] || ''
+        });
+        added++;
+      });
+      saveLedger();
+      renderLedger();
+      e.target.value = '';
+      if (added) alert('已导入 ' + added + ' 条记录。');
+    };
+    reader.readAsText(f, 'utf-8');
+  });
+  function parseCsvLine(line) {
+    var out = [], cur = '', inQ = false;
+    for (var i = 0; i < line.length; i++) {
+      var ch = line[i];
+      if (inQ) {
+        if (ch === '"') {
+          if (line[i + 1] === '"') { cur += '"'; i++; }
+          else inQ = false;
+        } else cur += ch;
+      } else {
+        if (ch === '"') inQ = true;
+        else if (ch === ',') { out.push(cur); cur = ''; }
+        else cur += ch;
+      }
+    }
+    out.push(cur);
+    return out;
+  }
+
+  renderLedger();
+
+  /* ============ 初始化路由 ============ */
+  go((location.hash || '#company').replace('#', ''));
+})();
+</script>
+</body>
+</html>
