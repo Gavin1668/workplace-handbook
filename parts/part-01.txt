@@ -1,0 +1,240 @@
+    <div class="card">
+      <div class="steps">
+        <div class="step"><span class="sn">1</span><span><span class="st">社保公积金按什么基数交？入职第几个月开始交？</span><span class="sd">按最低基数交，等于你未来的养老金、公积金贷款额度都被压低。</span></span></div>
+        <div class="step"><span class="sn">2</span><span><span class="st">工资结构怎么拆？基本工资、绩效、补贴各占多少？</span><span class="sd">绩效占比过高，意味着你的「月薪」随时可以被扣掉一大块。</span></span></div>
+        <div class="step"><span class="sn">3</span><span><span class="st">试用期多久？试用期工资是转正后的百分之多少？</span><span class="sd">法定不得低于 80%，且不得低于当地最低工资。</span></span></div>
+        <div class="step"><span class="sn">4</span><span><span class="st">合同签几年？签完能给我一份原件吗？</span><span class="sd">只签一份、全留在公司，是最常见的坑。</span></span></div>
+        <div class="step"><span class="sn">5</span><span><span class="st">加班怎么算？是调休还是给加班费？平时几点能走？</span><span class="sd">工作日 150%、休息日 200%、法定节假日 300%，这是法定下限。</span></span></div>
+        <div class="step"><span class="sn">6</span><span><span class="st">有没有竞业限制？期限多久？离职后补多少钱？</span><span class="sd">竞业限制最长 2 年，且必须按月给补偿，否则条款难以约束你。</span></span></div>
+        <div class="step"><span class="sn">7</span><span><span class="st">年假怎么算？按社保累计工龄还是按入职本公司算？</span><span class="sd">法定年假看的是「累计工作年限」，不是司龄。</span></span></div>
+        <div class="step"><span class="sn">8</span><span><span class="st">这个岗位上一任为什么离职？团队现在几个人？</span><span class="sd">反复招同一个岗位，通常意味着这个位置有问题。</span></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 视图：求职须知 ================= -->
+<section class="view" id="view-hunt">
+  <div class="page-head">
+    <span class="page-kicker">Step 02 · 签约前</span>
+    <h1 class="page-title">签字之前，这些必须先弄明白</h1>
+    <p class="page-desc">Offer 不是合同，口头承诺不算数。下面按「拿到 offer → 签合同 → 入职第一个月」的顺序，把最容易吃亏的地方挑出来。</p>
+  </div>
+
+  <details class="acc" open>
+    <summary><span>① Offer 和劳动合同，不是一回事</span><span class="arw">›</span></summary>
+    <div class="acc-body">
+      <p style="font-size:13.5px;color:var(--ink2)">Offer（录用通知书）在法律上通常被认定为要约，能证明「对方答应过什么」，但它不等于劳动合同。真正的劳动关系，从你实际用工那天起建立。</p>
+      <div class="chips">
+        <span class="chip ok">Offer 写清岗位、月薪、试用期、报到日期，留着截图</span>
+        <span class="chip bad">只有口头承诺「年底有奖金」「明年涨薪」</span>
+      </div>
+      <p style="font-size:13px;color:var(--sub);margin-top:12px">如果公司发了 offer 又反悔，你可以主张缔约过失赔偿（一般为 1–3 个月工资的损失），但要有证据：盖章 offer、往来邮件、为入职而辞职的证明。</p>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary><span>② 劳动合同必须有的 9 项内容</span><span class="arw">›</span></summary>
+    <div class="acc-body">
+      <p style="font-size:13.5px;color:var(--ink2)">《劳动合同法》第十七条规定，合同应当具备：用人单位名称与住所、劳动者姓名与身份证号、合同期限、工作内容与地点、工作时间与休息休假、劳动报酬、社会保险、劳动保护与职业危害防护、法律法规规定应纳入的其他事项。</p>
+      <p style="font-size:13px;color:var(--sub);margin-top:10px">现实里最常缺的三项：<b>工作地点</b>（不写就能随时把你调去外地）、<b>劳动报酬</b>（只写「按公司薪酬制度执行」）、<b>工作时间</b>（不写就默认你可以随便被加班）。</p>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary><span>③ 试用期：期限、工资、能不能随便开人</span><span class="arw">›</span></summary>
+    <div class="acc-body">
+      <div class="tb-wrap" style="margin-top:0">
+        <table class="tb">
+          <thead><tr><th>合同期限</th><th>试用期上限</th></tr></thead>
+          <tbody>
+            <tr><td>3 个月以上不满 1 年</td><td>1 个月</td></tr>
+            <tr><td>1 年以上不满 3 年</td><td>2 个月</td></tr>
+            <tr><td>3 年以上固定期限 / 无固定期限</td><td>6 个月</td></tr>
+            <tr><td>不满 3 个月 / 以完成任务为期限</td><td>不得约定试用期</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size:13px;color:var(--ink2);margin-top:12px">同一家公司对同一个人，<b>只能约定一次试用期</b>。试用期工资不得低于本单位同岗位最低档工资或合同约定工资的 <b>80%</b>，且不得低于当地最低工资。</p>
+      <p style="font-size:13px;color:var(--sub);margin-top:8px">试用期内公司也不能「随便开人」——除法定情形外不得解除，且解除时要说明理由。以「试用期不合适」为由辞退，公司需要举证你不符合录用条件。</p>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary><span>④ 不签书面合同，公司要付二倍工资</span><span class="arw">›</span></summary>
+    <div class="acc-body">
+      <p style="font-size:13.5px;color:var(--ink2)">用工之日起 <b>1 个月内</b>应订立书面合同。超过 1 个月不满 1 年没签的，公司应向你每月支付 <b>二倍工资</b>；满 1 年还没签，视为已订立无固定期限劳动合同。</p>
+      <p style="font-size:13px;color:var(--sub);margin-top:8px">注意时效：二倍工资属于惩罚性赔偿，实践中通常只支持主张前 1 年内的部分，别拖太久。</p>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary><span>⑤ 社保和公积金：基数比比例更关键</span><span class="arw">›</span></summary>
+    <div class="acc-body">
+      <p style="font-size:13.5px;color:var(--ink2)">比例是法定的，公司改不了；真正能动手脚的是<b>缴费基数</b>。按最低基数交，你每月多拿几百块现金，但养老金、医保报销上限、公积金贷款额度全部缩水。</p>
+      <div class="chips">
+        <span class="chip ok">按实际工资核定基数</span>
+        <span class="chip bad">一律按最低基数交</span>
+        <span class="chip bad">让你签「自愿放弃社保」承诺书</span>
+      </div>
+      <p style="font-size:13px;color:var(--sub);margin-top:12px">「自愿放弃社保」的承诺书在法律上无效，公司仍要补缴。但你要为此承担举证和维权成本，能一开始就避免最好。</p>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary><span>⑥ 竞业限制：签了不等于要守一辈子</span><span class="arw">›</span></summary>
+    <div class="acc-body">
+      <p style="font-size:13.5px;color:var(--ink2)">竞业限制只适用于<b>高级管理人员、高级技术人员和其他负有保密义务的人员</b>，期限最长 <b>2 年</b>，且公司必须<b>按月支付经济补偿</b>。</p>
+      <p style="font-size:13px;color:var(--ink2);margin-top:8px">如果约定了竞业限制却没写补偿标准，你履行了义务后可以要求公司按离职前 12 个月平均工资的 <b>30%</b> 按月支付（不低于当地最低工资）。公司 3 个月不付补偿，你可以请求解除竞业限制。</p>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary><span>⑦ 入职第一个月就要开始留证据</span><span class="arw">›</span></summary>
+    <div class="acc-body">
+      <p style="font-size:13.5px;color:var(--ink2)">劳动纠纷里，最先输的往往不是没理的一方，而是没证据的一方。入职起就养成习惯：</p>
+      <div class="chips">
+        <span class="chip">劳动合同原件拍照</span>
+        <span class="chip">工牌、工位、门禁记录拍照</span>
+        <span class="chip">工资条 / 银行流水按月存</span>
+        <span class="chip">考勤记录截图</span>
+        <span class="chip">工作沟通留文字，不只用嘴</span>
+        <span class="chip">社保缴费记录每月查一次</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- ================= 视图：劳动法 ================= -->
+<section class="view" id="view-law">
+  <div class="page-head">
+    <span class="page-kicker">Step 03 · 速查</span>
+    <h1 class="page-title">劳动法关键条款，一张卡片一条</h1>
+    <p class="page-desc">只挑打工人最常用的十来条，每条注明出处。看完再去谈，心里有底。</p>
+  </div>
+
+  <div class="law-grid">
+    <div class="law">
+      <h4><span class="dot"></span><span>试用期上限</span></h4>
+      <p>3 个月以上不满 1 年 → 最多 <span class="num">1 个月</span>；1 年以上不满 3 年 → 最多 <span class="num">2 个月</span>；3 年以上或无固定期限 → 最多 <span class="num">6 个月</span>。同一单位同一人只能约定一次。</p>
+      <span class="cite">《劳动合同法》第十九条</span>
+    </div>
+    <div class="law">
+      <h4><span class="dot"></span><span>试用期工资下限</span></h4>
+      <p>不得低于本单位同岗位最低档工资或合同约定工资的 <span class="num">80%</span>，且不低于当地最低工资标准。</p>
+      <span class="cite">《劳动合同法》第二十条</span>
+    </div>
+    <div class="law">
+      <h4><span class="dot"></span><span>不签书面合同的后果</span></h4>
+      <p>用工起 1 个月内应签。超过 1 个月不满 1 年未签，每月支付 <span class="num">二倍工资</span>；满 1 年未签，视为订立无固定期限合同。</p>
+      <span class="cite">《劳动合同法》第十条、第八十二条</span>
+    </div>
+    <div class="law">
+      <h4><span class="dot"></span><span>加班费倍数</span></h4>
+      <p>工作日延长工时 <span class="num">150%</span>；休息日加班且不能补休 <span class="num">200%</span>；法定节假日 <span class="num">300%</span>。法定节假日不能用调休替代。</p>
+      <span class="cite">《劳动法》第四十四条</span>
+    </div>
+    <div class="law">
+      <h4><span class="dot"></span><span>经济补偿 N 怎么算</span></h4>
+      <p>每满 1 年付 1 个月工资；6 个月以上不满 1 年按 1 年算；不满 6 个月付半个月。月工资 = 离职前 12 个月平均工资。月薪高于当地社平工资 3 倍的，按 3 倍计且年限最多 12 年。</p>
+      <span class="cite">《劳动合同法》第四十七条</span>
+    </div>
+    <div class="law">
+      <h4><span class="dot"></span><span>违法解除 = 2N</span></h4>
+      <p>公司违反法律规定解除或终止合同，应按经济补偿标准的 <span class="num">二倍</span> 支付赔偿金。也就是说，合法裁员给 N，违法开人给 2N。</p>
+      <span class="cite">《劳动合同法》第八十七条</span>
+    </div>
+    <div class="law">
+      <h4><span class="dot"></span><span>N+1 里的「+1」是什么</span></h4>
+      <p>不是所有离职都有 +1。只有《劳动合同法》第四十条的三种情形（医疗期满不能工作、不胜任经培训调岗仍不胜任、客观情况重大变化），且公司<b>没有提前 30 天书面通知</b>时，才额外支付 1 个月工资作为代通知金。</p>
+      <span class="cite">《劳动合同法》第四十条</span>
+    </div>
+    <div class="law">
+      <h4><span class="dot"></span><span>带薪年假天数</span></h4>
+      <p>累计工作满 1 年不满 10 年 → <span class="num">5 天</span>；满 10 年不满 20 年 → <span class="num">10 天</span>；满 20 年 → <span class="num">15 天</span>。看的是累计工作年限，不是司龄。</p>
+      <span class="cite">《职工带薪年休假条例》第三条</span>
+    </div>
+    <div class="law">
+      <h4><span class="dot"></span><span>年假没休完怎么算</span></h4>
+      <p>应休未休的年假，按日工资收入的 <span class="num">300%</span> 支付，其中包含正常工资，实际额外补 <span class="num">200%</span>。</p>
+      <span class="cite">《职工带薪年休假条例》第五条</span>
+    </div>
+    <div class="law">
+      <h4><span class="dot"></span><span>竞业限制</span></h4>
+      <p>仅限高管、高级技术人员和其他负保密义务人员；期限最长 <span class="num">2 年</span>；须按月支付补偿。未约定补偿而劳动者已履行的，可主张按离职前 12 个月平均工资 <span class="num">30%</span> 按月支付。</p>
+      <span class="cite">《劳动合同法》第二十三、二十四条</span>
+    </div>
+    <div class="law">
+      <h4><span class="dot"></span><span>劳动仲裁时效</span></h4>
+      <p>一般 <span class="num">1 年</span>，从知道或应当知道权利被侵害之日起算。劳动关系存续期间因拖欠劳动报酬发生争议，不受 1 年限制；关系终止的，应在终止之日起 1 年内提出。</p>
+      <span class="cite">《劳动争议调解仲裁法》第二十七条</span>
+    </div>
+    <div class="law">
+      <h4><span class="dot"></span><span>拖欠工资的加付赔偿</span></h4>
+      <p>公司未及时足额支付工资、低于最低工资、不付加班费或经济补偿，经劳动行政部门责令限期支付仍不付的，按应付金额 <span class="num">50%–100%</span> 加付赔偿金。</p>
+      <span class="cite">《劳动合同法》第八十五条</span>
+    </div>
+  </div>
+
+  <div class="note">
+    <b>用法提醒：</b>上面是法条速查，不是法律意见。真到仲裁阶段，各地裁审口径、社平工资、最低工资标准都会影响结果，以当地人社部门和仲裁委的口径为准。
+  </div>
+</section>
+
+<!-- ================= 视图：我的权益 ================= -->
+<section class="view" id="view-rights">
+  <div class="page-head">
+    <span class="page-kicker">Step 04 · 出事怎么办</span>
+    <h1 class="page-title">遇到这几种情况，按顺序做</h1>
+    <p class="page-desc">别急着吵，也别急着签。先固定证据，再决定走哪条路。顺序错了，后面很被动。</p>
+  </div>
+
+  <details class="acc" open>
+    <summary><span>公司要辞退我 / 让我「主动离职」</span><span class="arw">›</span></summary>
+    <div class="acc-body">
+      <p style="font-size:13.5px;color:var(--bad);font-weight:600;margin-bottom:10px">最危险的一句话：「你写个离职申请吧，这样好聚好散。」</p>
+      <p style="font-size:13px;color:var(--ink2);margin-bottom:10px">一旦你签了「主动辞职」，经济补偿基本就没了。要分清三种情况：</p>
+      <div class="steps">
+        <div class="step"><span class="sn">1</span><span><span class="st">别签任何「自愿离职」「协商一致」文件</span><span class="sd">先说要考虑一下，把文件拍照留存。</span></span></div>
+        <div class="step"><span class="sn">2</span><span><span class="st">要求公司出具书面解除通知，写明理由和日期</span><span class="sd">口头通知不算，理由决定你拿 N 还是 2N。</span></span></div>
+        <div class="step"><span class="sn">3</span><span><span class="st">固定证据：劳动合同、工资流水、考勤、社保记录、聊天记录</span><span class="sd">尤其是能证明入职时间、工资标准、加班事实的材料。</span></span></div>
+        <div class="step"><span class="sn">4</span><span><span class="st">算清自己该拿多少：N / N+1 / 2N</span><span class="sd">用本站「到手工资」页里的补偿计算，心里先有个数。</span></span></div>
+        <div class="step"><span class="sn">5</span><span><span class="st">先协商，谈不拢去申请劳动仲裁</span><span class="sd">劳动仲裁不收费，向公司所在地或劳动合同履行地的仲裁委提交。</span></span></div>
+      </div>
+      <div class="chips">
+        <span class="chip ok">书面解除通知</span>
+        <span class="chip ok">工资流水</span>
+        <span class="chip ok">社保缴费记录</span>
+        <span class="chip ok">考勤打卡记录</span>
+        <span class="chip bad">签「个人原因辞职」</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary><span>工资被拖欠 / 克扣</span><span class="arw">›</span></summary>
+    <div class="acc-body">
+      <div class="steps">
+        <div class="step"><span class="sn">1</span><span><span class="st">先用书面方式催（微信、邮件都算），写明欠多少、欠到哪个月</span><span class="sd">这一步是为了留下「你主张过」的证据。</span></span></div>
+        <div class="step"><span class="sn">2</span><span><span class="st">打 12333 或去当地劳动保障监察大队投诉</span><span class="sd">拖欠工资属于监察大队直接管的事，比仲裁快。</span></span></div>
+        <div class="step"><span class="sn">3</span><span><span class="st">监察责令后仍不付，可要求加付 50%–100% 赔偿金</span><span class="sd">依据《劳动合同法》第八十五条。</span></span></div>
+        <div class="step"><span class="sn">4</span><span><span class="st">公司以「经营困难」为由长期拖欠，你可以据此解除合同并主张经济补偿</span><span class="sd">依据《劳动合同法》第三十八条。</span></span></div>
+      </div>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary><span>一直不签劳动合同 / 不缴社保</span><span class="arw">›</span></summary>
+    <div class="acc-body">
+      <p style="font-size:13.5px;color:var(--ink2)">这两件事都可以直接主张权利，而且举证责任相对轻——你只要能证明「我在这里上班」。工牌、工位照、工作群聊天、同事证言、工资转账记录，都算。</p>
+      <div class="chips">
+        <span class="chip ok">未签合同：主张二倍工资差额（最多 11 个月）</span>
+        <span class="chip ok">未缴社保：向社保稽核部门投诉，要求补缴</span>
+        <span class="chip">以未缴社保为由解除合同，可主张经济补偿</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary><span>强制加班 / 不给加班费</span><span class="arw">›</span></summary>
+    <div class="acc-body">
