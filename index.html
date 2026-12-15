@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>职场手册 · 查公司 / 看合同 / 算法条 / 算到手工资 / 记账</title>
+<meta name="description" content="面向打工人的实用工具箱：查公司底细、求职避坑清单、劳动法速查、被辞退怎么维权、到手工资与个税计算、日常记账。数据全部存在你自己浏览器里。">
+<style>
+:root{
+  --bg:#f7f6f2; --bg2:#ffffff; --bg3:#f1efe9;
+  --ink:#1b1f24; --ink2:#4a5158; --sub:#6b7280;
+  --line:#e3e0d8; --line2:#d5d1c6;
+  --accent:#9a6f16; --accent2:#c08a1e; --accent-soft:#f6eed8;
+  --ok:#1f7a4d; --ok-soft:#e6f3ec;
+  --warn:#a86412; --warn-soft:#fbf0dd;
+  --bad:#a8342c; --bad-soft:#fbeae8;
+  --shadow:0 1px 2px rgba(27,31,36,.05),0 8px 24px -12px rgba(27,31,36,.16);
+  --radius:14px;
+}
+html[data-theme="dark"]{
+  --bg:#12151a; --bg2:#1a1e24; --bg3:#21262e;
+  --ink:#e9ecef; --ink2:#c2c8cf; --sub:#8e97a3;
+  --line:#2b313a; --line2:#39414c;
+  --accent:#e0b256; --accent2:#f0c66f; --accent-soft:#2c2718;
+  --ok:#63c08b; --ok-soft:#16281f;
+  --warn:#e0a85c; --warn-soft:#2a2213;
+  --bad:#e08a82; --bad-soft:#2b1a18;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Helvetica Neue",Arial,sans-serif;
+  font-size:15px; line-height:1.7; -webkit-font-smoothing:antialiased;
+}
+a{color:var(--accent); text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3,h4{margin:0; font-weight:700; letter-spacing:-.01em}
+p{margin:0}
+
+/* ===== 顶栏 ===== */
+.topbar{
+  position:sticky; top:0; z-index:50;
+  background:color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter:saturate(180%) blur(12px);
+  -webkit-backdrop-filter:saturate(180%) blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-in{max-width:1120px; margin:0 auto; padding:10px 20px; display:flex; align-items:center; gap:16px; flex-wrap:wrap}
+.brand{display:flex; align-items:center; gap:9px; font-weight:800; font-size:15.5px; color:var(--ink); flex:0 0 auto}
+.brand:hover{text-decoration:none}
+.brand-mark{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--accent2),var(--accent));display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;flex:0 0 auto}
+.brand-sub{color:var(--sub);font-weight:500;font-size:11.5px;margin-left:2px}
+.tabs{display:flex; gap:2px; flex:1 1 auto; flex-wrap:wrap}
+.tab{
+  appearance:none; border:0; background:transparent; color:var(--ink2);
+  font-size:13.5px; font-family:inherit; padding:7px 11px; border-radius:9px; cursor:pointer;
+  white-space:nowrap; transition:background .15s,color .15s;
+}
+.tab:hover{background:var(--bg3); color:var(--ink)}
+.tab[aria-selected="true"]{background:var(--accent-soft); color:var(--accent); font-weight:700}
+.tb-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.icon-btn{
+  appearance:none;border:1px solid var(--line2);background:var(--bg2);color:var(--ink2);
+  width:32px;height:32px;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;
+}
+.icon-btn:hover{color:var(--ink);border-color:var(--accent)}
+
+/* ===== 布局 ===== */
+.wrap{max-width:1120px; margin:0 auto; padding:28px 20px 80px}
+.view{display:none}
+.view.on{display:block; animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+.page-head{margin-bottom:22px}
+.page-kicker{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;display:block;margin-bottom:6px}
+.page-title{font-size:26px;line-height:1.3;display:block}
+.page-desc{color:var(--sub);font-size:14px;margin-top:8px;max-width:70ch;display:block}
+
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow)}
+.card + .card{margin-top:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.section-gap{margin-top:26px}
+.sec-h{font-size:15.5px;display:flex;align-items:center;gap:9px;margin-bottom:4px}
+.sec-h .bar{width:3px;height:15px;background:var(--accent);border-radius:2px;display:block;flex:0 0 auto}
+.sec-note{color:var(--sub);font-size:12.5px;margin:2px 0 14px 12px;display:block}
+
+/* ===== 表单 ===== */
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:13px}
+.field label,.lbl{font-size:12.5px;color:var(--ink2);font-weight:600;display:flex;align-items:center;gap:6px}
+.hint{font-size:11.5px;color:var(--sub);font-weight:400}
+input[type=text],input[type=number],input[type=date],input[type=search],select{
+  width:100%; font-family:inherit; font-size:14px; color:var(--ink);
+  background:var(--bg2); border:1px solid var(--line2); border-radius:10px; padding:9px 11px; outline:none;
+  transition:border-color .15s, box-shadow .15s;
+}
+input:focus,select:focus{border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent)}
+input[type=number]{-moz-appearance:textfield}
+.input-row{display:flex;gap:8px;flex-wrap:wrap}
+.input-row input{flex:1 1 220px}
+.btn{
+  appearance:none;border:1px solid transparent;border-radius:10px;padding:9px 15px;
+  font-family:inherit;font-size:13.5px;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap;
+}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent2)}
+.btn-ghost{background:var(--bg2);border-color:var(--line2);color:var(--ink2)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+.btn-sm{padding:6px 11px;font-size:12.5px}
+
+/* ===== 查公司 ===== */
+.q-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:4px}
+@media (max-width:860px){.q-links{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.q-link{
+  display:flex;align-items:center;gap:10px;padding:11px 13px;border:1px solid var(--line);border-radius:11px;
+  background:var(--bg2);color:var(--ink);transition:all .15s;
+}
+.q-link:hover{border-color:var(--accent);background:var(--accent-soft);text-decoration:none;transform:translateY(-1px)}
+.q-link .q-ico{width:30px;height:30px;border-radius:8px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:14px;flex:0 0 auto}
+.q-link .q-t{display:flex;flex-direction:column;gap:1px;min-width:0}
+.q-link .q-t b{font-size:13.5px;font-weight:700;display:block}
+.q-link .q-t span{font-size:11.5px;color:var(--sub);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.checks{display:flex;flex-direction:column;gap:2px}
+.check{
+  display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border-radius:9px;cursor:pointer;transition:background .12s;
+}
+.check:hover{background:var(--bg3)}
+.check input{margin:4px 0 0;accent-color:var(--accent);width:16px;height:16px;flex:0 0 auto}
+.check .ct{font-size:13.5px;color:var(--ink);display:block}
+.check .cd{font-size:11.5px;color:var(--sub);display:block;margin-top:1px}
+
+.verdict{margin-top:14px;border-radius:11px;padding:14px 16px;border:1px solid var(--line);background:var(--bg3)}
+.verdict .v-top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.verdict .v-score{font-size:22px;font-weight:800;line-height:1;display:block}
+.verdict .v-label{font-size:14px;font-weight:700;display:block}
+.verdict .v-text{font-size:13px;color:var(--ink2);display:block}
+.verdict[data-level="low"]{background:var(--ok-soft);border-color:color-mix(in srgb,var(--ok) 30%,transparent)}
+.verdict[data-level="mid"]{background:var(--warn-soft);border-color:color-mix(in srgb,var(--warn) 30%,transparent)}
+.verdict[data-level="high"]{background:var(--bad-soft);border-color:color-mix(in srgb,var(--bad) 30%,transparent)}
+
+/* ===== 法条卡 ===== */
+.law-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.law{background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+.law h4{font-size:14.5px;margin-bottom:6px;display:flex;align-items:flex-start;gap:8px}
+.law h4 .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);margin-top:7px;flex:0 0 auto;display:block}
+.law p{font-size:13px;color:var(--ink2);display:block}
+.law .cite{display:block;margin-top:9px;font-size:11.5px;color:var(--sub);padding-top:8px;border-top:1px dashed var(--line)}
+.law .num{color:var(--accent);font-weight:700}
+
+/* ===== 步骤 ===== */
+.steps{counter-reset:s;display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.step{display:flex;gap:12px;align-items:flex-start}
+.step .sn{
+  width:24px;height:24px;border-radius:7px;background:var(--accent-soft);color:var(--accent);
+  font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 auto;margin-top:2px;
+}
+.step .st{font-size:13.5px;display:block;color:var(--ink)}
+.step .sd{font-size:12.5px;display:block;color:var(--sub);margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.chip{font-size:12px;padding:4px 10px;border-radius:99px;background:var(--bg3);color:var(--ink2);border:1px solid var(--line);display:inline-block}
+.chip.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.chip.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+
+.acc{border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--bg2)}
+.acc + .acc{margin-top:10px}
+.acc summary{
+  padding:13px 16px;cursor:pointer;font-size:14px;font-weight:600;list-style:none;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary .arw{color:var(--sub);font-size:12px;transition:transform .2s;display:block}
+.acc[open] summary .arw{transform:rotate(90deg)}
+.acc .acc-body{padding:0 16px 16px;border-top:1px solid var(--line);padding-top:14px}
+
+/* ===== 计算器 ===== */
+.res{background:var(--bg3);border-radius:12px;padding:16px;border:1px solid var(--line)}
+.res-line{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:13.5px;border-bottom:1px dashed var(--line)}
+.res-line:last-of-type{border-bottom:0}
+.res-line .k{color:var(--ink2);display:block}
+.res-line .v{font-variant-numeric:tabular-nums;font-weight:700;display:block}
+.res-line.total{padding-top:11px;margin-top:5px;border-top:2px solid var(--line2);border-bottom:0}
+.res-line.total .k{font-weight:700;color:var(--ink)}
+.res-line.total .v{font-size:19px;color:var(--accent)}
+.res-line.minus .v{color:var(--bad)}
+.res-line.plus .v{color:var(--ok)}
+table.tb{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+table.tb th,table.tb td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--line)}
+table.tb th:first-child,table.tb td:first-child{text-align:left}
+table.tb thead th{color:var(--sub);font-weight:600;font-size:11.5px;border-bottom:1px solid var(--line2)}
+table.tb tbody tr:hover{background:var(--bg3)}
+.tb-wrap{overflow-x:auto;margin-top:12px;border:1px solid var(--line);border-radius:11px;background:var(--bg2)}
+
+/* ===== 记账 ===== */
+.led-top{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stat .sk{font-size:11.5px;color:var(--sub);display:block;margin-bottom:4px}
+.stat .sv{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;display:block;letter-spacing:-.02em}
+.stat .sv.in{color:var(--ok)} .stat .sv.out{color:var(--bad)}
+.stat .sv.bal{color:var(--accent)}
+.bars{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.bar-row{display:grid;grid-template-columns:64px 1fr 84px;gap:10px;align-items:center;font-size:12.5px}
+.bar-row .bl{color:var(--ink2);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-track{height:9px;background:var(--bg3);border-radius:99px;overflow:hidden;display:block}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:99px;display:block;transition:width .35s}
+.bar-row .bv{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink2);display:block}
+.led-list{display:flex;flex-direction:column;gap:1px;margin-top:4px}
+.led-item{display:grid;grid-template-columns:52px 1fr auto 30px;gap:10px;align-items:center;padding:9px 8px;border-radius:9px;font-size:13.5px}
+.led-item:hover{background:var(--bg3)}
+.led-item .ld{color:var(--sub);font-size:11.5px;display:block;font-variant-numeric:tabular-nums}
+.led-item .ln{display:flex;flex-direction:column;gap:1px;min-width:0}
+.led-item .ln b{font-weight:600;font-size:13.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.led-item .ln span{font-size:11.5px;color:var(--sub);display:block}
+.led-item .la{font-variant-numeric:tabular-nums;font-weight:700;display:block}
+.led-item .la.in{color:var(--ok)} .led-item .la.out{color:var(--bad)}
+.led-item .del{appearance:none;border:0;background:transparent;color:var(--sub);cursor:pointer;font-size:15px;padding:2px;border-radius:6px;line-height:1}
+.led-item .del:hover{color:var(--bad);background:var(--bad-soft)}
+.empty{text-align:center;color:var(--sub);font-size:13px;padding:26px 10px;display:block}
+
+.note{border-left:3px solid var(--accent);background:var(--accent-soft);padding:11px 14px;border-radius:0 9px 9px 0;font-size:12.5px;color:var(--ink2);display:block;margin-top:14px}
+.note b{color:var(--ink)}
+.foot{margin-top:44px;padding-top:18px;border-top:1px solid var(--line);color:var(--sub);font-size:11.5px;display:block}
+.foot span{display:block}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden;background:var(--bg3)}
+.seg button{appearance:none;border:0;background:transparent;font-family:inherit;font-size:12.5px;padding:7px 13px;cursor:pointer;color:var(--ink2)}
+.seg button[aria-pressed="true"]{background:var(--bg2);color:var(--accent);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+
+@media (max-width:860px){
+  .grid2,.grid3{grid-template-columns:1fr}
+  .page-title{font-size:22px}
+  .wrap{padding:20px 14px 60px}
+  .topbar-in{padding:9px 14px;gap:10px}
+  .brand-sub{display:none}
+  .tab{padding:6px 9px;font-size:13px}
+  /* 移动端导航改为横向滑动单行，避免换行把标签挤成两排 */
+  .topbar-in{flex-wrap:nowrap}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
+        scrollbar-width:none;gap:4px;min-height:44px;align-items:center}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;min-height:34px;white-space:nowrap}
+  .tb-actions{flex:0 0 auto}
+}
+@media (max-width:520px){
+  .bar-row{grid-template-columns:52px 1fr 72px;font-size:11.5px}
+  .led-item{grid-template-columns:46px 1fr auto 26px;gap:7px}
+  .res-line{font-size:13px}
+  .page-title{font-size:20px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="#company">
+      <span class="brand-mark">职</span>
+      <span>职场手册</span>
+      <span class="brand-sub">查公司 · 看合同 · 算法条 · 算工资</span>
+    </a>
+    <nav class="tabs" id="tabs" aria-label="主导航">
+      <button class="tab" type="button" data-view="company" aria-selected="true">查公司</button>
+      <button class="tab" type="button" data-view="hunt" aria-selected="false">求职须知</button>
+      <button class="tab" type="button" data-view="law" aria-selected="false">劳动法速查</button>
+      <button class="tab" type="button" data-view="rights" aria-selected="false">我的权益</button>
+      <button class="tab" type="button" data-view="pay" aria-selected="false">到手工资</button>
+      <button class="tab" type="button" data-view="ledger" aria-selected="false">记账本</button>
+    </nav>
+    <div class="tb-actions">
+      <button class="icon-btn" id="themeBtn" type="button" title="切换深浅色" aria-label="切换深浅色">◐</button>
+    </div>
+  </div>
+</header>
+
+<!-- ================= 视图：查公司 ================= -->
+<div class="wrap">
+<section class="view on" id="view-company">
+  <div class="page-head">
+    <span class="page-kicker">Step 01 · 摸底</span>
+    <h1 class="page-title">先查这家公司，再决定要不要去</h1>
+    <p class="page-desc">这里不存任何企业数据，也不卖报告。输入公司名，一键跳到官方或主流渠道查；再用下面的清单给这家公司打个风险分，得出「可以去 / 谨慎 / 建议放弃」的判断。</p>
+  </div>
+
+  <div class="card">
+    <div class="sec-h"><span class="bar"></span><span>输入公司全称</span></div>
+    <p class="sec-note">全称最准，比如「苏州××精密机械有限公司」。简称会搜出一堆无关公司。</p>
+    <div class="input-row">
+      <input type="text" id="companyName" placeholder="例：苏州某某精密机械有限公司" autocomplete="off">
+      <button class="btn btn-primary" id="companyGo" type="button">开始查</button>
+    </div>
+    <p class="hint" style="margin-top:8px;display:block">提示：浏览器可能会拦截新窗口，允许本页弹窗即可。</p>
+  </div>
+
+  <div class="section-gap">
+    <div class="sec-h"><span class="bar"></span><span>八个必查渠道（点开即查）</span></div>
+    <p class="sec-note">顺序有讲究：先看它是不是真存在，再看有没有官司和欠钱，最后看口碑。</p>
+    <div class="q-links" id="qLinks"></div>
+  </div>
+
+  <div class="section-gap">
+    <div class="sec-h"><span class="bar"></span><span>风险清单：一条条打钩</span></div>
+    <p class="sec-note">面试前后按实际情况勾选，勾中越多越危险。结果会自动存在你自己的浏览器里。</p>
+    <div class="card">
+      <div class="checks" id="riskChecks"></div>
+      <div class="verdict" id="verdict" data-level="low">
+        <div class="v-top">
+          <span class="v-score" id="vScore">0</span>
+          <span class="v-label" id="vLabel">暂无明显信号</span>
+        </div>
+        <span class="v-text" id="vText">还没有勾选任何风险项。建议至少把「社保基数」「试用期」「合同份数」问清楚再签字。</span>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" id="riskReset" type="button">清空重来</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-gap">
+    <div class="sec-h"><span class="bar"></span><span>面试时一定要问出口的 8 个问题</span></div>
+    <p class="sec-note">对方含糊其辞，本身就是答案。</p>
+    <div class="card">
+      <div class="steps">
+        <div class="step"><span class="sn">1</span><span><span class="st">社保公积金按什么基数交？入职第几个月开始交？</span><span class="sd">按最低基数交，等于你未来的养老金、公积金贷款额度都被压低。</span></span></div>
+        <div class="step"><span class="sn">2</span><span><span class="st">工资结构怎么拆？基本工资、绩效、补贴各占多少？</span><span class="sd">绩效占比过高，意味着你的「月薪」随时可以被扣掉一大块。</span></span></div>
+        <div class="step"><span class="sn">3</span><span><span class="st">试用期多久？试用期工资是转正后的百分之多少？</span><span class="sd">法定不得低于 80%，且不得低于当地最低工资。</span></span></div>
+        <div class="step"><span class="sn">4</span><span><span class="st">合同签几年？签完能给我一份原件吗？</span><span class="sd">只签一份、全留在公司，是最常见的坑。</span></span></div>
+        <div class="step"><span class="sn">5</span><span><span class="st">加班怎么算？是调休还是给加班费？平时几点能走？</span><span class="sd">工作日 150%、休息日 200%、法定节假日 300%，这是法定下限。</span></span></div>
+        <div class="step"><span class="sn">6</span><span><span class="st">有没有竞业限制？期限多久？离职后补多少钱？</span><span class="sd">竞业限制最长 2 年，且必须按月给补偿，否则条款难以约束你。</span></span></div>
+        <div class="step"><span class="sn">7</span><span><span class="st">年假怎么算？按社保累计工龄还是按入职本公司算？</span><span class="sd">法定年假看的是「累计工作年限」，不是司龄。</span></span></div>
+        <div class="step"><span class="sn">8</span><span><span class="st">这个岗位上一任为什么离职？团队现在几个人？</span><span class="sd">反复招同一个岗位，通常意味着这个位置有问题。</span></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 视图：求职须知 ================= -->
+<section class="view" id="view-hunt">
+  <div class="page-head">
+    <span class="page-kicker">Step 02 · 签约前</span>
+    <h1 class="page-title">签字之前，这些必须先弄明白</h1>
+    <p class="page-desc">Offer 不是合同，口头承诺不算数。下面按「拿到 offer → 签合同 → 入职第一个月」的顺序，把最容易吃亏的地方挑出来。</p>
+  </div>
+
+  <details class="acc" open>
+    <summary><span>① Offer 和劳动合同，不是一回事</span><span class="arw">›</span></summary>
+    <div class="acc-body">
+      <p style="font-size:13.5px;color:var(--ink2)">Offer（录用通知书）在法律上通常被认定为要约，能证明「对方答应过什么」，但它不等于劳动合同。真正的劳动关系，从你实际用工那天起建立。</p>
+      <div class="chips">
+        <span class="chip ok">Offer 写清岗位、月薪、试用期、报到日期，留着截图</span>
+        <span class="chip bad">只有口头承诺「年底有奖金」「明年涨薪」</span>
+      </div>
+      <p style="font-size:13px;color:var(--sub);margin-top:12px">如果公司发了 offer 又反悔，你可以主张缔约过失赔偿（一般为 1–3 个月工资的损失），但要有证据：盖章 offer、往来邮件、为入职而辞职的证明。</p>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary><span>② 劳动合同必须有的 9 项内容</span><span class="arw">›</span></summary>
+    <div class="acc-body">
+      <p style="font-size:13.5px;color:var(--ink2)">《劳动合同法》第十七条规定，合同应当具备：用人单位名称与住所、劳动者姓名与身份证号、合同期限、工作内容与地点、工作时间与休息休假、劳动报酬、社会保险、劳动保护与职业危害防护、法律法规规定应纳入的其他事项。</p>
+      <p style="font-size:13px;color:var(--sub);margin-top:10px">现实里最常缺的三项：<b>工作地点</b>（不写就能随时把你调去外地）、<b>劳动报酬</b>（只写「按公司薪酬制度执行」）、<b>工作时间</b>（不写就默认你可以随便被加班）。</p>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary><span>③ 试用期：期限、工资、能不能随便开人</span><span class="arw">›</span></summary>
+    <div class="acc-body">
+      <div class="tb-wrap" style="margin-top:0">
+        <table class="tb">
+          <thead><tr><th>合同期限</th><th>试用期上限</th></tr></thead>
+          <tbody>
+            <tr><td>3 个月以上不满 1 年</td><td>1 个月</td></tr>
+            <tr><td>1 年以上不满 3 年</td><td>2 个月</td></tr>
+            <tr><td>3 年以上固定期限 / 无固定期限</td><td>6 个月</td></tr>
+            <tr><td>不满 3 个月 / 以完成任务为期限</td><td>不得约定试用期</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size:13px;color:var(--ink2);margin-top:12px">同一家公司对同一个人，<b>只能约定一次试用期</b>。试用期工资不得低于本单位同岗位最低档工资或合同约定工资的 <b>80%</b>，且不得低于当地最低工资。</p>
+      <p style="font-size:13px;color:var(--sub);margin-top:8px">试用期内公司也不能「随便开人」——除法定情形外不得解除，且解除时要说明理由。以「试用期不合适」为由辞退，公司需要举证你不符合录用条件。</p>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary><span>④ 不签书面合同，公司要付二倍工资</span><span class="arw">›</span></summary>
+    <div class="acc-body">
+      <p style="font-size:13.5px;color:var(--ink2)">用工之日起 <b>1 个月内</b>应订立书面合同。超过 1 个月不满 1 年没签的，公司应向你每月支付 <b>二倍工资</b>；满 1 年还没签，视为已订立无固定期限劳动合同。</p>
+      <p style="font-size:13px;color:var(--sub);margin-top:8px">注意时效：二倍工资属于惩罚性赔偿，实践中通常只支持主张前 1 年内的部分，别拖太久。</p>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary><span>⑤ 社保和公积金：基数比比例更关键</span><span class="arw">›</span></summary>
+    <div class="acc-body">
+      <p style="font-size:13.5px;color:var(--ink2)">比例是法定的，公司改不了；真正能动手脚的是<b>缴费基数</b>。按最低基数交，你每月多拿几百块现金，但养老金、医保报销上限、公积金贷款额度全部缩水。</p>
+      <div class="chips">
+        <span class="chip ok">按实际工资核定基数</span>
+        <span class="chip bad">一律按最低基数交</span>
+        <span class="chip bad">让你签「自愿放弃社保」承诺书</span>
+      </div>
+      <p style="font-size:13px;color:var(--sub);margin-top:12px">「自愿放弃社保」的承诺书在法律上无效，公司仍要补缴。但你要为此承担举证和维权成本，能一开始就避免最好。</p>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary><span>⑥ 竞业限制：签了不等于要守一辈子</span><span class="arw">›</span></summary>
+    <div class="acc-body">
+      <p style="font-size:13.5px;color:var(--ink2)">竞业限制只适用于<b>高级管理人员、高级技术人员和其他负有保密义务的人员</b>，期限最长 <b>2 年</b>，且公司必须<b>按月支付经济补偿</b>。</p>
+      <p style="font-size:13px;color:var(--ink2);margin-top:8px">如果约定了竞业限制却没写补偿标准，你履行了义务后可以要求公司按离职前 12 个月平均工资的 <b>30%</b> 按月支付（不低于当地最低工资）。公司 3 个月不付补偿，你可以请求解除竞业限制。</p>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary><span>⑦ 入职第一个月就要开始留证据</span><span class="arw">›</span></summary>
+    <div class="acc-body">
+      <p style="font-size:13.5px;color:var(--ink2)">劳动纠纷里，最先输的往往不是没理的一方，而是没证据的一方。入职起就养成习惯：</p>
+      <div class="chips">
+        <span class="chip">劳动合同原件拍照</span>
+        <span class="chip">工牌、工位、门禁记录拍照</span>
+        <span class="chip">工资条 / 银行流水按月存</span>
+        <span class="chip">考勤记录截图</span>
+        <span class="chip">工作沟通留文字，不只用嘴</span>
+        <span class="chip">社保缴费记录每月查一次</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- ================= 视图：劳动法 ================= -->
+<section class="view" id="view-law">
+  <div class="page-head">
+    <span class="page-kicker">Step 03 · 速查</span>
+    <h1 class="page-title">劳动法关键条款，一张卡片一条</h1>
+    <p class="page-desc">只挑打工人最常用的十来条，每条注明出处。看完再去谈，心里有底。</p>
+  </div>
+
+  <div class="law-grid">
+    <div class="law">
+      <h4><span class="dot"></span><span>试用期上限</span></h4>
+      <p>3 个月以上不满 1 年 → 最多 <span class="num">1 个月</span>；1 年以上不满 3 年 → 最多 <span class="num">2 个月</span>；3 年以上或无固定期限 → 最多 <span class="num">6 个月</span>。同一单位同一人只能约定一次。</p>
+      <span class="cite">《劳动合同法》第十九条</span>
+    </div>
+    <div class="law">
+      <h4><span class="dot"></span><span>试用期工资下限</span></h4>
+      <p>不得低于本单位同岗位最低档工资或合同约定工资的 <span class="num">80%</span>，且不低于当地最低工资标准。</p>
+      <span class="cite">《劳动合同法》第二十条</span>
+    </div>
+    <div class="law">
+      <h4><span class="dot"></span><span>不签书面合同的后果</span></h4>
+      <p>用工起 1 个月内应签。超过 1 个月不满 1 年未签，每月支付 <span class="num">二倍工资</span>；满 1 年未签，视为订立无固定期限合同。</p>
+      <span class="cite">《劳动合同法》第十条、第八十二条</span>
+    </div>
+    <div class="law">
+      <h4><span class="dot"></span><span>加班费倍数</span></h4>
+      <p>工作日延长工时 <span class="num">150%</span>；休息日加班且不能补休 <span class="num">200%</span>；法定节假日 <span class="num">300%</span>。法定节假日不能用调休替代。</p>
+      <span class="cite">《劳动法》第四十四条</span>
+    </div>
+    <div class="law">
+      <h4><span class="dot"></span><span>经济补偿 N 怎么算</span></h4>
+      <p>每满 1 年付 1 个月工资；6 个月以上不满 1 年按 1 年算；不满 6 个月付半个月。月工资 = 离职前 12 个月平均工资。月薪高于当地社平工资 3 倍的，按 3 倍计且年限最多 12 年。</p>
+      <span class="cite">《劳动合同法》第四十七条</span>
+    </div>
+    <div class="law">
+      <h4><span class="dot"></span><span>违法解除 = 2N</span></h4>
+      <p>公司违反法律规定解除或终止合同，应按经济补偿标准的 <span class="num">二倍</span> 支付赔偿金。也就是说，合法裁员给 N，违法开人给 2N。</p>
+      <span class="cite">《劳动合同法》第八十七条</span>
+    </div>
+    <div class="law">
+      <h4><span class="dot"></span><span>N+1 里的「+1」是什么</span></h4>
+      <p>不是所有离职都有 +1。只有《劳动合同法》第四十条的三种情形（医疗期满不能工作、不胜任经培训调岗仍不胜任、客观情况重大变化），且公司<b>没有提前 30 天书面通知</b>时，才额外支付 1 个月工资作为代通知金。</p>
+      <span class="cite">《劳动合同法》第四十条</span>
+    </div>
+    <div class="law">
+      <h4><span class="dot"></span><span>带薪年假天数</span></h4>
+      <p>累计工作满 1 年不满 10 年 → <span class="num">5 天</span>；满 10 年不满 20 年 → <span class="num">10 天</span>；满 20 年 → <span class="num">15 天</span>。看的是累计工作年限，不是司龄。</p>
+      <span class="cite">《职工带薪年休假条例》第三条</span>
+    </div>
+    <div class="law">
+      <h4><span class="dot"></span><span>年假没休完怎么算</span></h4>
+      <p>应休未休的年假，按日工资收入的 <span class="num">300%</span> 支付，其中包含正常工资，实际额外补 <span class="num">200%</span>。</p>
+      <span class="cite">《职工带薪年休假条例》第五条</span>
+    </div>
+    <div class="law">
+      <h4><span class="dot"></span><span>竞业限制</span></h4>
+      <p>仅限高管、高级技术人员和其他负保密义务人员；期限最长 <span class="num">2 年</span>；须按月支付补偿。未约定补偿而劳动者已履行的，可主张按离职前 12 个月平均工资 <span class="num">30%</span> 按月支付。</p>
+      <span class="cite">《劳动合同法》第二十三、二十四条</span>
+    </div>
+    <div class="law">
+      <h4><span class="dot"></span><span>劳动仲裁时效</span></h4>
+      <p>一般 <span class="num">1 年</span>，从知道或应当知道权利被侵害之日起算。劳动关系存续期间因拖欠劳动报酬发生争议，不受 1 年限制；关系终止的，应在终止之日起 1 年内提出。</p>
+      <span class="cite">《劳动争议调解仲裁法》第二十七条</span>
+    </div>
+    <div class="law">
+      <h4><span class="dot"></span><span>拖欠工资的加付赔偿</span></h4>
+      <p>公司未及时足额支付工资、低于最低工资、不付加班费或经济补偿，经劳动行政部门责令限期支付仍不付的，按应付金额 <span class="num">50%–100%</span> 加付赔偿金。</p>
+      <span class="cite">《劳动合同法》第八十五条</span>
+    </div>
+  </div>
+
+  <div class="note">
+    <b>用法提醒：</b>上面是法条速查，不是法律意见。真到仲裁阶段，各地裁审口径、社平工资、最低工资标准都会影响结果，以当地人社部门和仲裁委的口径为准。
+  </div>
+</section>
+
+<!-- ================= 视图：我的权益 ================= -->
+<section class="view" id="view-rights">
+  <div class="page-head">
+    <span class="page-kicker">Step 04 · 出事怎么办</span>
+    <h1 class="page-title">遇到这几种情况，按顺序做</h1>
+    <p class="page-desc">别急着吵，也别急着签。先固定证据，再决定走哪条路。顺序错了，后面很被动。</p>
+  </div>
+
+  <details class="acc" open>
+    <summary><span>公司要辞退我 / 让我「主动离职」</span><span class="arw">›</span></summary>
+    <div class="acc-body">
+      <p style="font-size:13.5px;color:var(--bad);font-weight:600;margin-bottom:10px">最危险的一句话：「你写个离职申请吧，这样好聚好散。」</p>
+      <p style="font-size:13px;color:var(--ink2);margin-bottom:10px">一旦你签了「主动辞职」，经济补偿基本就没了。要分清三种情况：</p>
+      <div class="steps">
+        <div class="step"><span class="sn">1</span><span><span class="st">别签任何「自愿离职」「协商一致」文件</span><span class="sd">先说要考虑一下，把文件拍照留存。</span></span></div>
+        <div class="step"><span class="sn">2</span><span><span class="st">要求公司出具书面解除通知，写明理由和日期</span><span class="sd">口头通知不算，理由决定你拿 N 还是 2N。</span></span></div>
+        <div class="step"><span class="sn">3</span><span><span class="st">固定证据：劳动合同、工资流水、考勤、社保记录、聊天记录</span><span class="sd">尤其是能证明入职时间、工资标准、加班事实的材料。</span></span></div>
+        <div class="step"><span class="sn">4</span><span><span class="st">算清自己该拿多少：N / N+1 / 2N</span><span class="sd">用本站「到手工资」页里的补偿计算，心里先有个数。</span></span></div>
+        <div class="step"><span class="sn">5</span><span><span class="st">先协商，谈不拢去申请劳动仲裁</span><span class="sd">劳动仲裁不收费，向公司所在地或劳动合同履行地的仲裁委提交。</span></span></div>
+      </div>
+      <div class="chips">
+        <span class="chip ok">书面解除通知</span>
+        <span class="chip ok">工资流水</span>
+        <span class="chip ok">社保缴费记录</span>
+        <span class="chip ok">考勤打卡记录</span>
+        <span class="chip bad">签「个人原因辞职」</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary><span>工资被拖欠 / 克扣</span><span class="arw">›</span></summary>
+    <div class="acc-body">
+      <div class="steps">
+        <div class="step"><span class="sn">1</span><span><span class="st">先用书面方式催（微信、邮件都算），写明欠多少、欠到哪个月</span><span class="sd">这一步是为了留下「你主张过」的证据。</span></span></div>
+        <div class="step"><span class="sn">2</span><span><span class="st">打 12333 或去当地劳动保障监察大队投诉</span><span class="sd">拖欠工资属于监察大队直接管的事，比仲裁快。</span></span></div>
+        <div class="step"><span class="sn">3</span><span><span class="st">监察责令后仍不付，可要求加付 50%–100% 赔偿金</span><span class="sd">依据《劳动合同法》第八十五条。</span></span></div>
+        <div class="step"><span class="sn">4</span><span><span class="st">公司以「经营困难」为由长期拖欠，你可以据此解除合同并主张经济补偿</span><span class="sd">依据《劳动合同法》第三十八条。</span></span></div>
+      </div>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary><span>一直不签劳动合同 / 不缴社保</span><span class="arw">›</span></summary>
+    <div class="acc-body">
+      <p style="font-size:13.5px;color:var(--ink2)">这两件事都可以直接主张权利，而且举证责任相对轻——你只要能证明「我在这里上班」。工牌、工位照、工作群聊天、同事证言、工资转账记录，都算。</p>
+      <div class="chips">
+        <span class="chip ok">未签合同：主张二倍工资差额（最多 11 个月）</span>
+        <span class="chip ok">未缴社保：向社保稽核部门投诉，要求补缴</span>
+        <span class="chip">以未缴社保为由解除合同，可主张经济补偿</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary><span>强制加班 / 不给加班费</span><span class="arw">›</span></summary>
+    <div class="acc-body">
+      <p style="font-size:13.5px;color:var(--ink2);margin-bottom:10px">加班费纠纷里，最难的永远是<b>证明你加了班</b>。所以第一步不是讲道理，是留痕。</p>
+      <div class="steps">
+        <div class="step"><span class="sn">1</span><span><span class="st">考勤记录截图（打卡机、钉钉、企业微信）</span><span class="sd">考勤记录原则上由公司保存 2 年以上，可要求公司提供。</span></span></div>
+        <div class="step"><span class="sn">2</span><span><span class="st">加班时的工作痕迹：邮件发送时间、代码提交、审批记录、群消息</span><span class="sd">能形成时间链条最有力。</span></span></div>
+        <div class="step"><span class="sn">3</span><span><span class="st">按 150% / 200% / 300% 算清差额，书面提出</span><span class="sd">注意加班费计算基数一般按合同约定工资，不含浮动奖金。</span></span></div>
+        <div class="step"><span class="sn">4</span><span><span class="st">投诉或仲裁；「996」式长期超时也可向监察举报</span><span class="sd">法定标准工时是每日 8 小时、每周 40 小时。</span></span></div>
+      </div>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary><span>被调岗、降薪、逼你走</span><span class="arw">›</span></summary>
+    <div class="acc-body">
+      <p style="font-size:13.5px;color:var(--ink2)">调岗降薪属于变更劳动合同，原则上要<b>协商一致并书面确认</b>。公司单方面调整，你可以明确书面表示不同意，但<b>不要直接旷工</b>——旷工反而给了对方合法解除的理由。</p>
+      <div class="chips">
+        <span class="chip ok">书面回复「不同意变更」，继续正常出勤</span>
+        <span class="chip ok">保留原岗位、原薪资的证据</span>
+        <span class="chip bad">一怒之下不来上班</span>
+        <span class="chip bad">在新岗位工资条上签字确认</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary><span>维权渠道清单</span><span class="arw">›</span></summary>
+    <div class="acc-body">
+      <div class="tb-wrap" style="margin-top:0">
+        <table class="tb">
+          <thead><tr><th>渠道</th><th>管什么</th></tr></thead>
+          <tbody>
+            <tr><td>12333 人社服务热线</td><td>政策咨询、投诉举报入口</td></tr>
+            <tr><td>劳动保障监察大队</td><td>拖欠工资、不缴社保、超时加班</td></tr>
+            <tr><td>劳动人事争议仲裁委员会</td><td>经济补偿、赔偿金、加班费、二倍工资</td></tr>
+            <tr><td>社保经办机构稽核部门</td><td>社保基数不实、漏缴少缴</td></tr>
+            <tr><td>人民法院</td><td>对仲裁裁决不服，15 日内起诉</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size:12.5px;color:var(--sub);margin-top:12px">劳动仲裁不收费。多数地区支持线上申请，可先打 12333 问清楚当地入口和材料清单。</p>
+    </div>
+  </details>
+</section>
+
+<!-- ================= 视图：到手工资 ================= -->
+<section class="view" id="view-pay">
+  <div class="page-head">
+    <span class="page-kicker">Step 05 · 算清楚</span>
+    <h1 class="page-title">税前月薪，到底能到手多少</h1>
+    <p class="page-desc">按工资薪金累计预扣法算个税，五险一金按你填的比例扣。默认比例取苏州口径，其他城市改下面三个百分比即可。</p>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="sec-h"><span class="bar"></span><span>收入</span></div>
+      <div class="field">
+        <label for="salary">税前月薪（元）</label>
+        <input type="number" id="salary" value="12000" min="0" step="100">
+      </div>
+      <div class="field">
+        <label for="months">全年发薪月数 <span class="hint">一般 12，有的公司 13</span></label>
+        <input type="number" id="months" value="12" min="1" max="24" step="1">
+      </div>
+      <div class="field">
+        <label for="bonus">年终奖（元） <span class="hint">没有填 0</span></label>
+        <input type="number" id="bonus" value="0" min="0" step="1000">
+      </div>
+      <div class="field">
+        <label>年终奖计税方式</label>
+        <div class="seg" id="bonusMode">
+          <button type="button" data-mode="auto" aria-pressed="true">自动取优</button>
+          <button type="button" data-mode="single" aria-pressed="false">单独计税</button>
+          <button type="button" data-mode="merge" aria-pressed="false">并入综合所得</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-h"><span class="bar"></span><span>五险一金与扣除</span></div>
+      <div class="field">
+        <label for="base">社保公积金缴费基数（元） <span class="hint">留空 = 按月薪</span></label>
+        <input type="number" id="base" placeholder="默认等于月薪" min="0" step="100">
+      </div>
+      <div class="grid3" style="gap:10px">
+        <div class="field" style="margin-bottom:0">
+          <label for="rPension">养老 %</label>
+          <input type="number" id="rPension" value="8" min="0" max="20" step="0.5">
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label for="rMedical">医疗 %</label>
+          <input type="number" id="rMedical" value="2" min="0" max="20" step="0.5">
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label for="rUnemp">失业 %</label>
+          <input type="number" id="rUnemp" value="0.5" min="0" max="5" step="0.5">
+        </div>
+      </div>
+      <div class="grid2" style="gap:10px;margin-top:12px">
+        <div class="field" style="margin-bottom:0">
+          <label for="rFund">公积金 % <span class="hint">5–12</span></label>
+          <input type="number" id="rFund" value="8" min="0" max="12" step="1">
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label for="medFix">大病固定（元/月）</label>
+          <input type="number" id="medFix" value="5" min="0" step="1">
+        </div>
+      </div>
+      <div class="field" style="margin-top:12px;margin-bottom:0">
+        <label for="special">专项附加扣除（元/月） <span class="hint">房贷/租房/子女/赡养老人等合计</span></label>
+        <input type="number" id="special" value="0" min="0" step="500">
+      </div>
+    </div>
+  </div>
+
+  <div class="card section-gap">
+    <div class="sec-h"><span class="bar"></span><span>每月到手</span></div>
+    <div class="res" id="payResult"></div>
+    <div class="sec-h" style="margin-top:22px"><span class="bar"></span><span>全年总账</span></div>
+    <div class="res" id="yearResult" style="margin-top:10px"></div>
+  </div>
+
+  <div class="section-gap">
+    <div class="sec-h"><span class="bar"></span><span>逐月明细（累计预扣法）</span></div>
+    <p class="sec-note">个税按累计预扣预缴：年初税率低、年底可能跳档，所以每月到手会有变化，这是正常的。</p>
+    <div class="tb-wrap">
+      <table class="tb" id="monthTable">
+        <thead>
+          <tr><th>月份</th><th>累计应税</th><th>当月个税</th><th>社保公积金</th><th>当月到手</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card section-gap">
+    <div class="sec-h"><span class="bar"></span><span>附：被辞退了，该拿多少补偿</span></div>
+    <p class="sec-note">按《劳动合同法》第四十七条估算，月工资取离职前 12 个月平均。</p>
+    <div class="grid2" style="margin-top:6px">
+      <div class="field">
+        <label for="cYears">工作年限（年） <span class="hint">半年填 0.5</span></label>
+        <input type="number" id="cYears" value="3" min="0" step="0.5">
+      </div>
+      <div class="field">
+        <label for="cWage">离职前 12 个月平均月薪（元）</label>
+        <input type="number" id="cWage" value="12000" min="0" step="500">
+      </div>
+    </div>
+    <div class="res" id="compResult" style="margin-top:8px"></div>
+  </div>
+
+  <div class="note">
+    <b>口径说明：</b>个税按居民个人工资薪金累计预扣预缴计算，基本减除费用 5000 元/月，适用七级超额累进税率。年终奖单独计税依据财政部、税务总局公告 2023 年第 30 号，政策执行至 2027 年 12 月 31 日，且可与并入综合所得两种方式择一。<br>
+    五险一金默认比例取苏州口径（养老 8%、医疗 2%、失业 0.5%、大病 5 元/月，公积金单位与个人各 5%–12%）；各地比例和基数上下限不同，请按当地实际调整。结果仅供估算，以工资条和社保缴费记录为准。
+  </div>
+</section>
+
+<!-- ================= 视图：记账本 ================= -->
+<section class="view" id="view-ledger">
+  <div class="page-head">
+    <span class="page-kicker">Step 06 · 记账</span>
+    <h1 class="page-title">每个月的钱，去哪儿了</h1>
+    <p class="page-desc">只记两个数：进来多少、出去多少。数据存在你自己的浏览器里，不上传、不注册、换设备不会同步——记得定期导出 CSV 备份。</p>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat"><span class="sk">本月收入</span><span class="sv in" id="stIn">¥0</span></div>
+    <div class="stat"><span class="sk">本月支出</span><span class="sv out" id="stOut">¥0</span></div>
+    <div class="stat"><span class="sk">本月结余</span><span class="sv bal" id="stBal">¥0</span></div>
+    <div class="stat"><span class="sk">结余率</span><span class="sv" id="stRate">—</span></div>
+  </div>
+
+  <div class="card">
+    <div class="sec-h"><span class="bar"></span><span>记一笔</span></div>
+    <div class="grid3" style="margin-top:8px">
+      <div class="field" style="margin-bottom:0">
+        <label for="ledType">类型</label>
+        <select id="ledType">
+          <option value="out">支出</option>
+          <option value="in">收入</option>
+        </select>
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label for="ledCat">分类</label>
+        <select id="ledCat"></select>
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label for="ledAmount">金额（元）</label>
+        <input type="number" id="ledAmount" placeholder="0.00" min="0" step="0.01">
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <div class="field" style="margin-bottom:0">
+        <label for="ledDate">日期</label>
+        <input type="date" id="ledDate">
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label for="ledNote">备注 <span class="hint">选填</span></label>
+        <input type="text" id="ledNote" placeholder="例：房租、工资、买菜">
+      </div>
+    </div>
+    <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-primary" id="ledAdd" type="button">记下来</button>
+      <button class="btn btn-ghost btn-sm" id="ledExport" type="button">导出 CSV</button>
+      <button class="btn btn-ghost btn-sm" id="ledImportBtn" type="button">导入 CSV</button>
+      <input type="file" id="ledImport" accept=".csv,text/csv" style="display:none">
+    </div>
+  </div>
+
+  <div class="grid2 section-gap">
+    <div class="card">
+      <div class="sec-h"><span class="bar"></span><span>本月支出结构</span></div>
+      <div class="bars" id="catBars"><span class="empty">还没有这个月的支出记录</span></div>
+    </div>
+    <div class="card">
+      <div class="sec-h"><span class="bar"></span><span>近 6 个月趋势</span></div>
+      <div class="bars" id="monthBars"><span class="empty">还没有足够的数据</span></div>
+    </div>
+  </div>
+
+  <div class="card section-gap">
+    <div class="sec-h"><span class="bar"></span><span>流水</span></div>
+    <div class="led-list" id="ledList"><span class="empty">还没有记录。上面记第一笔试试。</span></div>
+  </div>
+
+  <div class="note">
+    <b>数据在哪：</b>全部存在你这台设备的浏览器本地存储里。清理浏览器数据、换浏览器、换设备都会丢，重要的记录请用「导出 CSV」备份。
+  </div>
+</section>
+
+<div class="foot">
+  <span>职场手册 · 单文件本地工具，无后端、无账号、不上传任何数据</span>
+  <span>法律内容为要点速查，不构成法律意见；计算结果为估算，具体以当地人社部门口径、工资条与社保记录为准。</span>
+</div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============ 工具函数 ============ */
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var money = function (n) {
+    if (!isFinite(n)) n = 0;
+    var neg = n < 0;
+    n = Math.abs(n);
+    var s = n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (neg ? '-¥' : '¥') + s;
+  };
+  var money0 = function (n) {
+    if (!isFinite(n)) n = 0;
+    var neg = n < 0;
+    n = Math.abs(n);
+    var s = Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (neg ? '-¥' : '¥') + s;
+  };
+  var store = {
+    get: function (k, d) {
+      try {
+        var v = localStorage.getItem(k);
+        return v === null ? d : JSON.parse(v);
+      } catch (e) { return d; }
+    },
+    set: function (k, v) {
+      try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+    }
+  };
+  var todayStr = function () {
+    var d = new Date();
+    var m = ('0' + (d.getMonth() + 1)).slice(-2);
+    var day = ('0' + d.getDate()).slice(-2);
+    return d.getFullYear() + '-' + m + '-' + day;
+  };
+
+  /* ============ 主题 ============ */
+  var THEME_KEY = 'zhichang_theme';
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    store.set(THEME_KEY, t);
+  }
+  var savedTheme = store.get(THEME_KEY, null);
+  if (savedTheme === 'dark' || savedTheme === 'light') applyTheme(savedTheme);
+  $('#themeBtn').addEventListener('click', function () {
+    var now = document.documentElement.getAttribute('data-theme');
+    applyTheme(now === 'dark' ? 'light' : 'dark');
+  });
+
+  /* ============ 路由 ============ */
+  var VIEWS = ['company', 'hunt', 'law', 'rights', 'pay', 'ledger'];
+  function go(view) {
+    if (VIEWS.indexOf(view) === -1) view = 'company';
+    $$('.view').forEach(function (el) {
+      el.classList.toggle('on', el.id === 'view-' + view);
+    });
+    $$('.tab').forEach(function (b) {
+      b.setAttribute('aria-selected', b.getAttribute('data-view') === view ? 'true' : 'false');
+    });
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+  $$('.tab').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var v = b.getAttribute('data-view');
+      if (location.hash !== '#' + v) location.hash = v;
+      else go(v);
+    });
+  });
+  window.addEventListener('hashchange', function () {
+    go((location.hash || '#company').replace('#', ''));
+  });
+
+  /* ============ 查公司 ============ */
+  var CHANNELS = [
+    { ico: '官', name: '国家企业信用信息公示系统', desc: '工商登记 · 官方唯一权威', url: 'https://www.gsxt.gov.cn/index.html', tip: false },
+    { ico: '信', name: '信用中国', desc: '行政处罚 · 失信名单', url: 'https://www.creditchina.gov.cn/', tip: false },
+    { ico: '判', name: '中国裁判文书网', desc: '劳动争议 · 合同纠纷判决', url: 'https://wenshu.court.gov.cn/', tip: false },
+    { ico: '执', name: '中国执行信息公开网', desc: '老赖 · 被执行 · 限高', url: 'http://zxgk.court.gov.cn/', tip: false },
+    { ico: '爱', name: '爱企查', desc: '股权结构 · 变更记录', url: 'https://aiqicha.baidu.com/s?q=', tip: true },
+    { ico: '天', name: '天眼查', desc: '关联公司 · 风险扫描', url: 'https://www.tianyancha.com/search?key=', tip: true },
+    { ico: '企', name: '企查查', desc: '司法风险 · 经营异常', url: 'https://www.qcc.com/web/search?key=', tip: true },
+    { ico: '看', name: '看准网 / 脉脉', desc: '员工评价 · 薪资爆料', url: 'https://www.kanzhun.com/', tip: false }
+  ];
+  var nameInput = $('#companyName');
+  function currentName() {
+    return (nameInput.value || '').trim();
+  }
+  function renderChannels() {
+    var box = $('#qLinks');
+    box.innerHTML = '';
+    CHANNELS.forEach(function (c) {
+      var a = document.createElement('a');
+      a.className = 'q-link';
+      a.href = c.url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.setAttribute('data-tip', c.tip ? '1' : '0');
+      a.innerHTML = '<span class="q-ico">' + c.ico + '</span>' +
+        '<span class="q-t"><b>' + c.name + '</b><span>' + c.desc + '</span></span>';
+      a.addEventListener('click', function (e) {
+        var n = currentName();
+        if (c.tip) {
+          if (!n) {
+            e.preventDefault();
+            nameInput.focus();
+            nameInput.style.borderColor = 'var(--bad)';
+            setTimeout(function () { nameInput.style.borderColor = ''; }, 1400);
+            return;
+          }
+          a.href = c.url + encodeURIComponent(n);
+        } else if (n) {
+          try { navigator.clipboard.writeText(n); } catch (err) {}
+        }
+      });
+      box.appendChild(a);
+    });
+  }
+  renderChannels();
+
+  $('#companyGo').addEventListener('click', function () {
+    var n = currentName();
+    if (!n) { nameInput.focus(); return; }
+    try { navigator.clipboard.writeText(n); } catch (e) {}
+    // 依次打开：官方工商 + 裁判文书
+    window.open('https://aiqicha.baidu.com/s?q=' + encodeURIComponent(n), '_blank', 'noopener');
+    window.open('https://www.tianyancha.com/search?key=' + encodeURIComponent(n), '_blank', 'noopener');
+  });
+  nameInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') $('#companyGo').click();
+  });
+
+  var RISKS = [
+    { id: 'r1', t: '招聘岗位长期挂着，常年招同一个位置', d: '说明这个位置留不住人，或者根本没打算招。' },
+    { id: 'r2', t: '面试不让看办公区，约在咖啡厅或酒店', d: '没有真实办公场所，是皮包公司的典型特征。' },
+    { id: 'r3', t: '说不清社保按什么基数交、什么时候开始交', d: '大概率按最低基数交，甚至试用期不交。' },
+    { id: 'r4', t: '试用期超过法定上限，或试用期工资低于 80%', d: '3 年以上合同试用期最长 6 个月，工资不得低于约定工资 80%。' },
+    { id: 'r5', t: '要求先交培训费、押金、服装费、体检费', d: '《劳动合同法》第九条明确禁止收取财物，遇到基本可以走。' },
+    { id: 'r6', t: '合同只签一份，全部留在公司，不给你', d: '将来举证时你会非常被动。' },
+    { id: 'r7', t: '口头承诺很多，但一项都不肯写进合同', d: '口头承诺在法律上极难证明。' },
+    { id: 'r8', t: '工资拆成「低基本工资 + 高绩效」，绩效占比过半', d: '绩效可以被合法扣减，你的实际收入没有保障。' },
+    { id: 'r9', t: '让你签空白合同，或签「自愿放弃社保」承诺书', d: '放弃社保的承诺书无效，但会给你维权添麻烦。' },
+    { id: 'r10', t: '工商信息查不到，或成立不足 1 年、注册资本实缴为 0', d: '先确认它是不是真的在正常经营。' },
+    { id: 'r11', t: '裁判文书网能查到多起劳动争议、被执行记录', d: '说明这家公司习惯用打官司解决问题。' },
+    { id: 'r12', t: '在职员工说不出公司具体做什么业务', d: '业务不清，往往意味着现金流也不清。' }
+  ];
+  var RISK_KEY = 'zhichang_risk';
+  var riskState = store.get(RISK_KEY, {});
+
+  function renderRisks() {
+    var box = $('#riskChecks');
+    box.innerHTML = '';
+    RISKS.forEach(function (r) {
+      var lab = document.createElement('label');
+      lab.className = 'check';
+      var inp = document.createElement('input');
+      inp.type = 'checkbox';
+      inp.checked = !!riskState[r.id];
+      inp.addEventListener('change', function () {
+        riskState[r.id] = inp.checked;
+        store.set(RISK_KEY, riskState);
+        updateVerdict();
+      });
+      var wrap = document.createElement('span');
+      wrap.innerHTML = '<span class="ct">' + r.t + '</span><span class="cd">' + r.d + '</span>';
+      lab.appendChild(inp);
+      lab.appendChild(wrap);
+      box.appendChild(lab);
+    });
+    updateVerdict();
+  }
+  function updateVerdict() {
+    var n = 0;
+    RISKS.forEach(function (r) { if (riskState[r.id]) n++; });
+    var v = $('#verdict');
+    $('#vScore').textContent = n;
+    if (n === 0) {
+      v.setAttribute('data-level', 'low');
+      $('#vLabel').textContent = '暂无明显信号';
+      $('#vText').textContent = '还没有勾选任何风险项。建议至少把「社保基数」「试用期」「合同份数」问清楚再签字。';
+    } else if (n <= 2) {
+      v.setAttribute('data-level', 'low');
+      $('#vLabel').textContent = '可以去聊，但有几处要问清';
+      $('#vText').textContent = '有 ' + n + ' 个轻微信号。面谈时把对应问题直接问出来，看对方回答是否具体。';
+    } else if (n <= 5) {
+      v.setAttribute('data-level', 'mid');
+      $('#vLabel').textContent = '谨慎：风险偏高';
+      $('#vText').textContent = '已经勾中 ' + n + ' 项。除非薪资明显高于市场，否则建议至少再拿一个 offer 对比，别急着签。';
+    } else {
+      v.setAttribute('data-level', 'high');
+      $('#vLabel').textContent = '建议放弃';
+      $('#vText').textContent = '勾中 ' + n + ' 项，属于典型高风险组合。这类公司后期维权成本远高于多找几家的时间成本。';
+    }
+  }
+  $('#riskReset').addEventListener('click', function () {
+    riskState = {};
+    store.set(RISK_KEY, riskState);
+    renderRisks();
+  });
+  renderRisks();
+
+  /* ============ 个税与到手工资 ============ */
+  // 年度累计预扣预缴税率表：[上限, 税率, 速算扣除数]
+  var ANNUAL = [
+    [36000, 0.03, 0],
+    [144000, 0.10, 2520],
+    [300000, 0.20, 16920],
+    [420000, 0.25, 31920],
+    [660000, 0.30, 52920],
+    [960000, 0.35, 85920],
+    [Infinity, 0.45, 181920]
+  ];
+  // 年终奖按月换算税率表
+  var MONTHLY = [
+    [3000, 0.03, 0],
+    [12000, 0.10, 210],
+    [25000, 0.20, 1410],
+    [35000, 0.25, 2660],
+    [55000, 0.30, 4410],
+    [80000, 0.35, 7160],
+    [Infinity, 0.45, 15160]
+  ];
+  function calcTax(taxable, table) {
+    if (taxable <= 0) return 0;
+    for (var i = 0; i < table.length; i++) {
+      if (taxable <= table[i][0]) {
+        return Math.max(0, taxable * table[i][1] - table[i][2]);
+      }
+    }
+    return 0;
+  }
+  function num(id, def) {
+    var v = parseFloat($(id).value);
+    return isFinite(v) ? v : def;
+  }
+
+  var bonusMode = 'auto';
+  $$('#bonusMode button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      bonusMode = b.getAttribute('data-mode');
+      $$('#bonusMode button').forEach(function (x) {
+        x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
+      });
+      calcPay();
+    });
+  });
+
+  function readPayCfg() {
+    var salary = Math.max(0, num('#salary', 0));
+    var months = Math.max(1, Math.min(24, Math.round(num('#months', 12))));
+    var bonus = Math.max(0, num('#bonus', 0));
+    var baseRaw = $('#base').value.trim();
+    var base = baseRaw === '' ? salary : Math.max(0, parseFloat(baseRaw) || 0);
+    var rP = Math.max(0, num('#rPension', 8));
+    var rM = Math.max(0, num('#rMedical', 2));
+    var rU = Math.max(0, num('#rUnemp', 0.5));
+    var rF = Math.max(0, Math.min(12, num('#rFund', 8)));
+    var medFix = Math.max(0, num('#medFix', 5));
+    var special = Math.max(0, num('#special', 0));
+    var social = base * (rP + rM + rU) / 100 + medFix;
+    var fund = base * rF / 100;
+    return {
+      salary: salary, months: months, bonus: bonus, base: base,
+      social: social, fund: fund, special: special,
+      rP: rP, rM: rM, rU: rU, rF: rF, medFix: medFix
+    };
+  }
+
+  function simulate(cfg, bonusMerge) {
+    var rows = [];
+    var accIncome = 0, accDeduct = 0, accTax = 0;
+    var monthlyDeductBase = 5000 + cfg.special + cfg.social + cfg.fund;
+    var monthlyFixed = cfg.social + cfg.fund;
+    for (var m = 1; m <= cfg.months; m++) {
+      accIncome += cfg.salary;
+      // 基本减除费用与专项附加扣除按 12 个月封顶，社保公积金按实际月数扣
+      accDeduct += m <= 12 ? monthlyDeductBase : monthlyFixed;
+      if (bonusMerge && m === cfg.months) accIncome += cfg.bonus;
+      var taxable = Math.max(0, accIncome - accDeduct);
+      var cumTax = calcTax(taxable, ANNUAL);
+      var monthTax = Math.max(0, cumTax - accTax);
+      accTax = cumTax;
+      var takeHome = cfg.salary - cfg.social - cfg.fund - monthTax;
+      if (bonusMerge && m === cfg.months) takeHome += cfg.bonus;
+      rows.push({
+        m: m, taxable: taxable, tax: monthTax,
+        deduct: cfg.social + cfg.fund, takeHome: takeHome
+      });
+    }
+    return { rows: rows, totalTax: accTax, accIncome: accIncome, accDeduct: accDeduct };
+  }
+
+  function calcPay() {
+    var cfg = readPayCfg();
+    var salaryTotal = cfg.salary * cfg.months;
+
+    // 方案 A：年终奖单独计税
+    var a = simulate(cfg, false);
+    var bonusTaxSingle = 0;
+    if (cfg.bonus > 0) {
+      var avg = cfg.bonus / 12;
+      bonusTaxSingle = Math.max(0, cfg.bonus * (function () {
+        for (var i = 0; i < MONTHLY.length; i++) {
+          if (avg <= MONTHLY[i][0]) return MONTHLY[i][1];
+        }
+        return 0.45;
+      })() - (function () {
+        for (var i = 0; i < MONTHLY.length; i++) {
+          if (avg <= MONTHLY[i][0]) return MONTHLY[i][2];
+        }
+        return 15160;
+      })());
+    }
+
+    // 方案 B：年终奖并入综合所得
+    var b = simulate(cfg, true);
+    var bonusTaxMerge = Math.max(0, b.totalTax - a.totalTax);
+
+    var useMode = bonusMode;
+    if (bonusMode === 'auto') {
+      useMode = bonusTaxMerge < bonusTaxSingle ? 'merge' : 'single';
+    }
+
+    var main = useMode === 'merge' ? b : a;
+    var bonusTax = useMode === 'merge' ? bonusTaxMerge : bonusTaxSingle;
+    // 单独计税时，年终奖税额不在工资累计里，必须单独加上
+    var totalTax = useMode === 'merge' ? b.totalTax : (a.totalTax + bonusTaxSingle);
+    var netAnnual = salaryTotal + cfg.bonus - (cfg.social + cfg.fund) * cfg.months - totalTax;
+
+    // 每月到手（不含年终奖）
+    var monthlyTake = cfg.salary - cfg.social - cfg.fund - (main.rows[0] ? main.rows[0].tax : 0);
+    var avgTake = netAnnual / cfg.months;
+
+    // 渲染每月
+    var box = $('#payResult');
+    box.innerHTML =
+      line('税前月薪', money(cfg.salary), '') +
+      line('个人社保', '-' + money(cfg.social), 'minus') +
+      line('个人公积金', '-' + money(cfg.fund), 'minus') +
+      line('当月个税', '-' + money(main.rows[0] ? main.rows[0].tax : 0), 'minus') +
+      line('首月到手', money(monthlyTake), 'total');
+
+    var yBox = $('#yearResult');
+    var modeLabel = cfg.bonus > 0 ? (useMode === 'merge' ? '并入综合所得' : '单独计税') : '无年终奖';
+    yBox.innerHTML =
+      line('全年税前收入', money(salaryTotal + cfg.bonus), '') +
+      line('全年个人社保公积金', '-' + money((cfg.social + cfg.fund) * cfg.months), 'minus') +
+      line('全年个税', '-' + money(totalTax), 'minus') +
+      (cfg.bonus > 0 ? line('其中年终奖个税（' + modeLabel + '）', money(bonusTax), '') : '') +
+      line('全年实际到手', money(netAnnual), 'total') +
+      line('折合月均到手', money(avgTake), '');
+
+    // 逐月表
+    var tbody = $('#monthTable tbody');
+    tbody.innerHTML = '';
+    main.rows.forEach(function (r) {
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td>' + r.m + ' 月</td>' +
+        '<td>' + money0(r.taxable) + '</td>' +
+        '<td>' + money0(r.tax) + '</td>' +
+        '<td>' + money0(r.deduct) + '</td>' +
+        '<td><b>' + money0(r.takeHome) + '</b></td>';
+      tbody.appendChild(tr);
+    });
+
+    calcComp();
+  }
+
+  function line(k, v, cls) {
+    return '<div class="res-line ' + (cls || '') + '">' +
+      '<span class="k">' + k + '</span>' +
+      '<span class="v">' + v + '</span></div>';
+  }
+
+  /* ============ 经济补偿 ============ */
+  function calcComp() {
+    var years = Math.max(0, num('#cYears', 0));
+    var wage = Math.max(0, num('#cWage', 0));
+    // N：满 1 年 1 个月，6 个月以上不满 1 年按 1 年，不满 6 个月半个月
+    var full = Math.floor(years);
+    var rest = years - full;
+    var n = full;
+    if (rest >= 0.5) n += 1;
+    else if (rest > 0) n += 0.5;
+    var N = n * wage;
+    var box = $('#compResult');
+    box.innerHTML =
+      line('折算补偿月数（N）', n + ' 个月', '') +
+      line('经济补偿 N', money(N), '') +
+      line('未提前 30 天通知（N+1）', money(N + wage), '') +
+      line('违法解除赔偿（2N）', money(N * 2), 'total');
+  }
+
+  ['#salary', '#months', '#bonus', '#base', '#rPension', '#rMedical', '#rUnemp', '#rFund', '#medFix', '#special'].forEach(function (sel) {
+    var el = $(sel);
+    if (el) el.addEventListener('input', calcPay);
+  });
+  ['#cYears', '#cWage'].forEach(function (sel) {
+    var el = $(sel);
+    if (el) el.addEventListener('input', calcComp);
+  });
+  calcPay();
+
+  /* ============ 记账 ============ */
+  var CAT_IN = ['工资', '奖金', '兼职', '理财', '报销', '其他收入'];
+  var CAT_OUT = ['房租', '餐饮', '交通', '日用', '通讯', '医疗', '学习', '人情', '娱乐', '大额', '其他支出'];
+  var LED_KEY = 'zhichang_ledger';
+  var ledger = store.get(LED_KEY, []);
+  if (!Array.isArray(ledger)) ledger = [];
+
+  var ledType = $('#ledType');
+  var ledCat = $('#ledCat');
+  function fillCats() {
+    var list = ledType.value === 'in' ? CAT_IN : CAT_OUT;
+    ledCat.innerHTML = '';
+    list.forEach(function (c) {
+      var o = document.createElement('option');
+      o.value = c;
+      o.textContent = c;
+      ledCat.appendChild(o);
+    });
+  }
+  ledType.addEventListener('change', fillCats);
+  fillCats();
+  $('#ledDate').value = todayStr();
+
+  function saveLedger() {
+    store.set(LED_KEY, ledger);
+  }
+  function monthOf(dateStr) {
+    return (dateStr || '').slice(0, 7);
+  }
+  function currentMonth() {
+    return todayStr().slice(0, 7);
+  }
+
+  function renderLedger() {
+    var cm = currentMonth();
+    var inSum = 0, outSum = 0;
+    ledger.forEach(function (it) {
+      if (monthOf(it.date) === cm) {
+        if (it.type === 'in') inSum += it.amount;
+        else outSum += it.amount;
+      }
+    });
+    $('#stIn').textContent = money0(inSum);
+    $('#stOut').textContent = money0(outSum);
+    var bal = inSum - outSum;
+    var balEl = $('#stBal');
+    balEl.textContent = money0(bal);
+    balEl.className = 'sv bal';
+    if (bal < 0) balEl.className = 'sv out';
+    $('#stRate').textContent = inSum > 0 ? Math.round(bal / inSum * 100) + '%' : '—';
+
+    // 本月分类
+    var catMap = {};
+    ledger.forEach(function (it) {
+      if (monthOf(it.date) !== cm || it.type !== 'out') return;
+      catMap[it.cat] = (catMap[it.cat] || 0) + it.amount;
+    });
+    var catArr = Object.keys(catMap).map(function (k) { return { k: k, v: catMap[k] }; })
+      .sort(function (a, b) { return b.v - a.v; });
+    var bars = $('#catBars');
+    if (!catArr.length) {
+      bars.innerHTML = '<span class="empty">还没有这个月的支出记录</span>';
+    } else {
+      var max = catArr[0].v || 1;
+      bars.innerHTML = catArr.map(function (c) {
+        return '<div class="bar-row"><span class="bl">' + c.k + '</span>' +
+          '<span class="bar-track"><span class="bar-fill" style="width:' + Math.max(2, c.v / max * 100) + '%"></span></span>' +
+          '<span class="bv">' + money0(c.v) + '</span></div>';
+      }).join('');
+    }
+
+    // 近 6 个月
+    var mMap = {};
+    ledger.forEach(function (it) {
+      var m = monthOf(it.date);
+      if (!mMap[m]) mMap[m] = { in: 0, out: 0 };
+      if (it.type === 'in') mMap[m].in += it.amount;
+      else mMap[m].out += it.amount;
+    });
+    var keys = Object.keys(mMap).sort().slice(-6);
+    var mBars = $('#monthBars');
+    if (!keys.length) {
+      mBars.innerHTML = '<span class="empty">还没有足够的数据</span>';
+    } else {
+      var maxOut = 1;
+      keys.forEach(function (k) { if (mMap[k].out > maxOut) maxOut = mMap[k].out; });
+      mBars.innerHTML = keys.map(function (k) {
+        return '<div class="bar-row"><span class="bl">' + k.slice(2) + '</span>' +
+          '<span class="bar-track"><span class="bar-fill" style="width:' + Math.max(2, mMap[k].out / maxOut * 100) + '%"></span></span>' +
+          '<span class="bv">' + money0(mMap[k].out) + '</span></div>';
+      }).join('');
+    }
+
+    // 流水
+    var list = $('#ledList');
+    if (!ledger.length) {
+      list.innerHTML = '<span class="empty">还没有记录。上面记第一笔试试。</span>';
+      return;
+    }
+    var sorted = ledger.slice().sort(function (a, b) {
+      if (a.date === b.date) return b.id - a.id;
+      return a.date < b.date ? 1 : -1;
+    });
+    list.innerHTML = '';
+    sorted.slice(0, 200).forEach(function (it) {
+      var row = document.createElement('div');
+      row.className = 'led-item';
+      var sign = it.type === 'in' ? '+' : '-';
+      var cls = it.type === 'in' ? 'in' : 'out';
+      row.innerHTML =
+        '<span class="ld">' + (it.date || '').slice(5) + '</span>' +
+        '<span class="ln"><b>' + esc(it.note || it.cat) + '</b><span>' + it.cat + '</span></span>' +
+        '<span class="la ' + cls + '">' + sign + money0(it.amount) + '</span>' +
+        '<button class="del" type="button" title="删除" aria-label="删除">×</button>';
+      row.querySelector('.del').addEventListener('click', function () {
+        ledger = ledger.filter(function (x) { return x.id !== it.id; });
+        saveLedger();
+        renderLedger();
+      });
+      list.appendChild(row);
+    });
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  $('#ledAdd').addEventListener('click', function () {
+    var amt = parseFloat($('#ledAmount').value);
+    if (!isFinite(amt) || amt <= 0) {
+      $('#ledAmount').focus();
+      $('#ledAmount').style.borderColor = 'var(--bad)';
+      setTimeout(function () { $('#ledAmount').style.borderColor = ''; }, 1400);
+      return;
+    }
+    ledger.push({
+      id: Date.now(),
+      date: $('#ledDate').value || todayStr(),
+      type: ledType.value,
+      cat: ledCat.value,
+      amount: amt,
+      note: ($('#ledNote').value || '').trim()
+    });
+    saveLedger();
+    $('#ledAmount').value = '';
+    $('#ledNote').value = '';
+    renderLedger();
+  });
+  $('#ledAmount').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') $('#ledAdd').click();
+  });
+
+  $('#ledExport').addEventListener('click', function () {
+    if (!ledger.length) return;
+    var rows = [['日期', '类型', '分类', '金额', '备注']];
+    ledger.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; }).forEach(function (it) {
+      rows.push([it.date, it.type === 'in' ? '收入' : '支出', it.cat, it.amount, it.note || '']);
+    });
+    var csv = rows.map(function (r) {
+      return r.map(function (c) {
+        var s = String(c);
+        return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      }).join(',');
+    }).join('\r\n');
+    var blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '记账-' + currentMonth() + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+  });
+
+  $('#ledImportBtn').addEventListener('click', function () {
+    $('#ledImport').click();
+  });
+  $('#ledImport').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var text = String(reader.result || '').replace(/^\ufeff/, '');
+      var lines = text.split(/\r?\n/).filter(function (l) { return l.trim() !== ''; });
+      var added = 0;
+      lines.forEach(function (l, idx) {
+        if (idx === 0 && l.indexOf('日期') !== -1) return;
+        var cells = parseCsvLine(l);
+        if (cells.length < 4) return;
+        var amt = parseFloat(cells[3]);
+        if (!isFinite(amt) || amt <= 0) return;
+        ledger.push({
+          id: Date.now() + idx,
+          date: cells[0] || todayStr(),
+          type: (cells[1] || '').indexOf('收') !== -1 ? 'in' : 'out',
+          cat: cells[2] || '其他支出',
+          amount: amt,
+          note: cells[4] || ''
+        });
+        added++;
+      });
+      saveLedger();
+      renderLedger();
+      e.target.value = '';
+      if (added) alert('已导入 ' + added + ' 条记录。');
+    };
+    reader.readAsText(f, 'utf-8');
+  });
+  function parseCsvLine(line) {
+    var out = [], cur = '', inQ = false;
+    for (var i = 0; i < line.length; i++) {
+      var ch = line[i];
+      if (inQ) {
+        if (ch === '"') {
+          if (line[i + 1] === '"') { cur += '"'; i++; }
+          else inQ = false;
+        } else cur += ch;
+      } else {
+        if (ch === '"') inQ = true;
+        else if (ch === ',') { out.push(cur); cur = ''; }
+        else cur += ch;
+      }
+    }
+    out.push(cur);
+    return out;
+  }
+
+  renderLedger();
+
+  /* ============ 初始化路由 ============ */
+  go((location.hash || '#company').replace('#', ''));
+})();
+</script>
+</body>
+</html>
